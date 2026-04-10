@@ -1,15 +1,19 @@
 # Task: Verify Backtesting One-Pager
 
 ## Owner
+
 Head of Product
 
 ## Objective
+
 Review and verify that the product one-pager reflects agreed strategic decisions and is execution-ready for engineering.
 
 ## Source Document
+
 - docs/backtesting-product-one-pager.md
 
 ## Verification Checklist
+
 - Confirm scope includes only equities, bonds, and futures.
 - Confirm product interface priority is web app first.
 - Confirm data strategy is multi-provider abstraction with free providers only.
@@ -20,17 +24,21 @@ Review and verify that the product one-pager reflects agreed strategic decisions
 - Confirm quality gates are measurable and acceptable.
 
 ## Acceptance Criteria
+
 - HoP leaves explicit approval comment: "Approved for execution".
 - Any requested revisions are either applied or tracked as separate backlog items.
 - Document status is changed to Verified.
 
 ## Output
+
 - Decision note appended to this task with date and reviewer name.
 
 ## Status
+
 Verified
 
 ## Decision Note
+
 - Date: 2026-04-10
 - Reviewer: Head of Product
 - Approval comment: "Approved for execution".
