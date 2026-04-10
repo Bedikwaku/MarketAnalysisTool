@@ -1,0 +1,164 @@
+# Backend Internal Model Documentation
+
+## Scope
+
+This document describes models currently implemented in backend code for runtime validation and persistence.
+
+## Source of Truth
+
+- Model definitions: `src/backend/app/models.py`
+- ORM definitions: `src/backend/app/db/models/*.py`
+- Validation tests: `src/backend/tests/test_equity_tick_minimum.py`
+
+## Persistence Models (SQLAlchemy)
+
+### Project (`projects`)
+
+- Fields:
+  - `id` (UUID string, primary key)
+  - `name` (string, required)
+  - `description` (text, optional)
+  - `created_at`, `updated_at` (UTC timestamps)
+- Relationships:
+  - One-to-many with `Strategy`
+  - One-to-many with `BacktestRun`
+
+### Strategy (`strategies`)
+
+- Fields:
+  - `id` (UUID string, primary key)
+  - `project_id` (FK -> `projects.id`)
+  - `name` (string, required)
+  - `description` (text, optional)
+  - `code` (text, optional)
+  - `created_at`, `updated_at` (UTC timestamps)
+- Relationships:
+  - Many-to-one with `Project`
+  - One-to-many with `BacktestRun`
+
+### BacktestRun (`backtest_runs`)
+
+- Fields:
+  - `id` (UUID string, primary key)
+  - `project_id` (FK -> `projects.id`)
+  - `strategy_id` (FK -> `strategies.id`)
+  - `status` (string)
+  - `config` (JSON)
+  - `metrics` (JSON)
+  - `created_at`, `updated_at` (UTC timestamps)
+- Current statuses used in Sprint 1 routes:
+  - `queued`
+  - `canceled`
+
+### IdempotencyKey (`idempotency_keys`)
+
+- Composite primary key:
+  - `key`
+  - `endpoint`
+- Additional fields:
+  - `resource_type`
+  - `resource_id`
+  - `response_body` (JSON)
+  - `created_at` (UTC timestamp)
+- Purpose:
+  - Stores prior POST response payload for idempotent endpoint handling.
+
+## Implemented Models
+
+### EquityTickPriceMinimum
+
+Purpose
+
+- Defines the absolute minimum payload required for an equity tick event.
+
+Python Definition
+
+- Base type: `pydantic.BaseModel`
+- Config: `str_strip_whitespace=True`
+
+Fields
+
+| Field        | Type     | Required | Constraints                         |
+| ------------ | -------- | -------- | ----------------------------------- |
+| symbol       | string   | Yes      | Minimum length 1, must be uppercase |
+| ts_event_utc | datetime | Yes      | Must be timezone-aware and UTC      |
+| price        | float    | Yes      | Must be greater than 0              |
+
+Validation Rules
+
+- `symbol` validator:
+  - Converts value to uppercase for comparison.
+  - Rejects input if original value is not already uppercase.
+  - Error message: `symbol must be uppercase`.
+- `ts_event_utc` validator:
+  - Rejects naive datetime values with no timezone info.
+  - Rejects timezone-aware datetime values that are not UTC.
+  - Error messages:
+    - `ts_event_utc must be timezone-aware UTC`
+    - `ts_event_utc must be UTC`
+- `price` field validation:
+  - Rejects `0` and negative values due to `gt=0`.
+
+Valid Payload Example
+
+```json
+{
+  "symbol": "AAPL",
+  "ts_event_utc": "2026-04-10T14:30:00Z",
+  "price": 198.42
+}
+```
+
+Invalid Payload Examples
+
+Lowercase symbol
+
+```json
+{
+  "symbol": "Aapl",
+  "ts_event_utc": "2026-04-10T14:30:00Z",
+  "price": 198.42
+}
+```
+
+Naive timestamp
+
+```json
+{
+  "symbol": "AAPL",
+  "ts_event_utc": "2026-04-10T14:30:00",
+  "price": 198.42
+}
+```
+
+Non-positive price
+
+```json
+{
+  "symbol": "AAPL",
+  "ts_event_utc": "2026-04-10T14:30:00Z",
+  "price": 0
+}
+```
+
+## Test Coverage
+
+`src/backend/tests/test_equity_tick_minimum.py` verifies:
+
+- Valid payload is accepted.
+- Non-uppercase symbol is rejected.
+- Non-UTC or timezone-naive timestamp is rejected.
+- Non-positive price is rejected.
+
+## Data Persistence Note
+
+Current repository state does not yet define a production ORM model or migration for equity ticks. This model is a runtime validation contract and can later map to relational schema in a persistence layer.
+
+## Future Model Additions
+
+When adding a new backend model, update this file in the same change set with:
+
+- Field-level constraints
+- Custom validator behavior
+- Valid and invalid payload examples
+- Test references

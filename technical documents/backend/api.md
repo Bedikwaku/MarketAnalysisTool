@@ -1,0 +1,217 @@
+# Backend Internal API Documentation
+
+## Scope
+
+This document describes APIs currently implemented in backend code and available at runtime in Sprint 1.
+
+## Source of Truth
+
+- Application setup: `src/backend/app/main.py`
+- API routes: `src/backend/app/api/v1/*.py`
+- Behavior verification: `src/backend/tests/*.py`
+
+## Runtime API Composition
+
+- FastAPI app title: `MarketAnalysisTool Backend`
+- FastAPI app version: `0.1.0`
+- Router prefix registered in app: `/api/v1`
+- Routers: `health`, `projects`, `strategies`, `runs`, `datasets`, `validation`, `paper`
+
+## API Conventions (Current State)
+
+- Protocol: HTTP/JSON
+- Base path for version 1 routes: `/api/v1`
+- Authentication: not implemented in Sprint 1
+- Success envelope for implemented domain routes:
+
+```json
+{
+  "data": {},
+  "meta": { "request_id": "..." },
+  "error": null
+}
+```
+
+- Error envelope:
+
+```json
+{
+  "data": null,
+  "meta": { "request_id": "..." },
+  "error": {
+    "code": "...",
+    "message": "...",
+    "details": {}
+  }
+}
+```
+
+- Request ID middleware:
+  - Accepts inbound `X-Request-ID` if provided.
+  - Returns `X-Request-ID` response header for all requests.
+- Idempotency key enforcement:
+  - Required for `POST /api/v1/runs`
+  - Required for `POST /api/v1/paper/deployments`
+- Pagination: not yet implemented in Sprint 1
+
+## Implemented Endpoints
+
+### GET /api/v1/health
+
+Purpose
+
+- Lightweight health check for service availability.
+
+Request
+
+- Method: `GET`
+- Path: `/api/v1/health`
+- Body: none
+- Query params: none
+- Headers: none required
+
+Response
+
+- Status: `200 OK`
+- Content-Type: `application/json`
+- Body shape:
+
+```json
+{
+  "status": "ok"
+}
+```
+
+Example
+
+```bash
+curl -X GET http://localhost:8000/api/v1/health
+```
+
+```json
+{
+  "status": "ok"
+}
+```
+
+### POST /api/v1/projects
+
+- Creates a project.
+- Request body:
+
+```json
+{
+  "name": "Core Research",
+  "description": "Main project"
+}
+```
+
+- Response `200`: success envelope containing created project.
+
+### GET /api/v1/projects
+
+- Lists projects ordered by most recent create time.
+- Response `200`: success envelope with project list.
+
+### POST /api/v1/projects/{project_id}/strategies
+
+- Creates a strategy under an existing project.
+- Response `404` error code `project_not_found` when project does not exist.
+
+### GET /api/v1/projects/{project_id}/strategies
+
+- Lists strategies for a project.
+- Response `404` error code `project_not_found` when project does not exist.
+
+### POST /api/v1/runs
+
+- Creates a queued backtest run.
+- Requires header `Idempotency-Key`.
+- If the same key is reused for the endpoint, returns the original run payload.
+
+### GET /api/v1/runs/{run_id}
+
+- Fetches a run by ID.
+- Response `404` error code `run_not_found` when missing.
+
+### POST /api/v1/runs/{run_id}/cancel
+
+- Cancels run when status is `created`, `queued`, or `running`.
+- Response `409` error code `invalid_transition` for disallowed transitions.
+
+### GET /api/v1/runs/{run_id}/tearsheet
+
+- Returns Sprint 1 placeholder tearsheet payload for the run.
+
+### POST /api/v1/datasets/ingestions
+
+- Creates a dataset ingestion request.
+- Sprint 1 behavior: stub implementation with queued status.
+
+### GET /api/v1/datasets
+
+- Lists known dataset ingestions for current process lifetime.
+- Sprint 1 behavior: in-memory stub.
+
+### GET /api/v1/datasets/{dataset_id}
+
+- Returns dataset details.
+- Response `404` error code `dataset_not_found` when missing.
+
+### POST /api/v1/validation/walk-forward
+
+- Accepts walk-forward validation request.
+- Sprint 1 behavior: returns accepted stub payload.
+
+### POST /api/v1/validation/leakage-check
+
+- Accepts leakage-check request.
+- Sprint 1 behavior: returns accepted stub payload.
+
+### POST /api/v1/paper/accounts
+
+- Creates a paper account.
+- Sprint 1 behavior: stub implementation.
+
+### POST /api/v1/paper/deployments
+
+- Creates paper deployment request.
+- Requires header `Idempotency-Key`.
+- Sprint 1 behavior: stub implementation.
+
+### GET /api/v1/paper/deployments/{deployment_id}/drift
+
+- Returns drift payload for deployment.
+- Response `404` error code `deployment_not_found` when missing.
+- Sprint 1 behavior: stub implementation.
+
+## Error Behavior (Framework Defaults)
+
+- `404 Not Found` for missing routes.
+- `405 Method Not Allowed` for unsupported methods.
+- `422` with error envelope for request validation failures.
+- `500` with error envelope for unhandled runtime failures.
+
+## Test Coverage
+
+- `test_health.py`
+- `test_request_id_middleware.py`
+- `test_error_envelope.py`
+- `test_projects_api.py`
+- `test_strategies_api.py`
+- `test_runs_api.py`
+- `test_idempotency.py`
+- `test_datasets_api.py`
+- `test_validation_api.py`
+- `test_paper_api.py`
+- `tests/integration/test_api_smoke.py`
+
+## Future Endpoint Additions
+
+When adding a new internal endpoint, update this file in the same change set with:
+
+- Method and path
+- Request contract
+- Response contract
+- Error behavior
+- Test references
