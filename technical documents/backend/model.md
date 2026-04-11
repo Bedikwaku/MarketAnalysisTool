@@ -71,6 +71,19 @@ This document describes models currently implemented in backend code for runtime
 - Relationships:
   - Many-to-one with `Dataset`
 
+### ValidationRun (`validation_runs`)
+
+- Fields:
+  - `id` (UUID string, primary key)
+  - `strategy_id` (string, required)
+  - `validation_type` (string, indexed, required)
+  - `status` (string, defaults to `accepted`)
+  - `request_summary` (JSON, required)
+  - `result` (JSON, required; placeholder values in Sprint 2)
+  - `created_at`, `updated_at` (UTC timestamps)
+- Purpose:
+  - Persists walk-forward and leakage-check validation lifecycle records for auditability.
+
 ### IdempotencyKey (`idempotency_keys`)
 
 - Composite primary key:

@@ -176,13 +176,21 @@ curl -X GET http://localhost:8000/api/v1/health
 
 ### POST /api/v1/validation/walk-forward
 
-- Accepts walk-forward validation request.
-- Sprint 1 behavior: returns accepted stub payload.
+- Creates and persists a validation run with:
+  - `type`: `walk_forward`
+  - `status`: `accepted`
+  - request summary payload including submitted `windows`
+  - placeholder `result` payload `{ "status": "pending" }`
+- Response `200`: success envelope with `validation_id`, `strategy_id`, `type`, `status`, `request_summary`, `result`, `created_at`.
 
 ### POST /api/v1/validation/leakage-check
 
-- Accepts leakage-check request.
-- Sprint 1 behavior: returns accepted stub payload.
+- Creates and persists a validation run with:
+  - `type`: `leakage_check`
+  - `status`: `accepted`
+  - request summary payload `{ "check": "leakage" }`
+  - placeholder `result` payload `{ "status": "pending" }`
+- Response `200`: success envelope with `validation_id`, `strategy_id`, `type`, `status`, `request_summary`, `result`, `created_at`.
 
 ### POST /api/v1/paper/accounts
 
