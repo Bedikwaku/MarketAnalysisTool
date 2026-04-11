@@ -1,0 +1,57 @@
+import { useEffect, useMemo, useState } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+
+import { createApiClient } from "./api/client";
+import { AsyncState } from "./components/AsyncState";
+import { AppShell } from "./layout/AppShell";
+import { ComparisonEntryRoute } from "./routes/ComparisonEntryRoute";
+import { HomeRoute } from "./routes/HomeRoute";
+import { RunsEntryRoute } from "./routes/RunsEntryRoute";
+
+export function App() {
+  const apiClient = useMemo(() => createApiClient(), []);
+  const [backendStatus, setBackendStatus] = useState("unknown");
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    let canceled = false;
+
+    async function loadHealth() {
+      setLoading(true);
+      setErrorMessage("");
+      try {
+        const result = await apiClient.health();
+        if (!canceled) {
+          setBackendStatus(result.status);
+        }
+      } catch (error) {
+        if (!canceled) {
+          setErrorMessage(error instanceof Error ? error.message : "Health check failed");
+          setBackendStatus("unreachable");
+        }
+      } finally {
+        if (!canceled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadHealth();
+    return () => {
+      canceled = true;
+    };
+  }, [apiClient]);
+
+  return (
+    <AppShell>
+      <AsyncState loading={loading} errorMessage={errorMessage} />
+      <Routes>
+        <Route path="/" element={<HomeRoute backendStatus={backendStatus} />} />
+        <Route path="/runs" element={<RunsEntryRoute />} />
+        <Route path="/compare" element={<ComparisonEntryRoute />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AppShell>
+  );
+}
