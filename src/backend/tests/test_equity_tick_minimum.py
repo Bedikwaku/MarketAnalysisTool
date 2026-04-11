@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from pydantic import ValidationError
@@ -41,4 +41,13 @@ def test_equity_tick_minimum_rejects_non_positive_price() -> None:
             symbol="AAPL",
             ts_event_utc=datetime(2026, 4, 10, 14, 30, tzinfo=timezone.utc),
             price=0,
+        )
+
+
+def test_equity_tick_minimum_rejects_timezone_aware_non_utc_timestamp() -> None:
+    with pytest.raises(ValidationError):
+        EquityTickPriceMinimum(
+            symbol="AAPL",
+            ts_event_utc=datetime(2026, 4, 10, 14, 30, tzinfo=timezone(timedelta(hours=1))),
+            price=198.42,
         )

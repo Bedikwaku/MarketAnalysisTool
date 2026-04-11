@@ -29,3 +29,10 @@ def test_paper_account_deployment_and_drift(client: TestClient) -> None:
     drift_response = client.get(f"/api/v1/paper/deployments/{deployment_id}/drift")
     assert drift_response.status_code == 200
     assert drift_response.json()["data"]["deployment_id"] == deployment_id
+
+
+def test_paper_drift_not_found_returns_envelope(client: TestClient) -> None:
+    response = client.get("/api/v1/paper/deployments/missing/drift")
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "deployment_not_found"

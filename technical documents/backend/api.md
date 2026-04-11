@@ -148,18 +148,31 @@ curl -X GET http://localhost:8000/api/v1/health
 
 ### POST /api/v1/datasets/ingestions
 
-- Creates a dataset ingestion request.
-- Sprint 1 behavior: stub implementation with queued status.
+- Creates and persists a dataset ingestion request.
+- Response `200`: success envelope containing a persisted ingestion payload with:
+  - `ingestion_id`
+  - `dataset_id`
+  - `provider`
+  - `asset_class`
+  - `version_id`
+  - `status` (always `queued` at creation)
+  - `created_at`
 
 ### GET /api/v1/datasets
 
-- Lists known dataset ingestions for current process lifetime.
-- Sprint 1 behavior: in-memory stub.
+- Lists persisted datasets ordered by newest first.
+- Response `200`: success envelope containing dataset records with:
+  - `dataset_id`
+  - `provider`
+  - `asset_class`
+  - `version_id`
+  - `created_at`
 
 ### GET /api/v1/datasets/{dataset_id}
 
-- Returns dataset details.
+- Returns persisted dataset details.
 - Response `404` error code `dataset_not_found` when missing.
+- Response `200`: success envelope containing `dataset_id`, `provider`, `asset_class`, `version_id`, `created_at`.
 
 ### POST /api/v1/validation/walk-forward
 

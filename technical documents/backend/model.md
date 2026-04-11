@@ -50,6 +50,27 @@ This document describes models currently implemented in backend code for runtime
   - `queued`
   - `canceled`
 
+### Dataset (`datasets`)
+
+- Fields:
+  - `id` (UUID string, primary key)
+  - `provider` (string, required)
+  - `asset_class` (string, required)
+  - `version_id` (string, required, indexed)
+  - `created_at`, `updated_at` (UTC timestamps)
+- Relationships:
+  - One-to-many with `DatasetIngestion`
+
+### DatasetIngestion (`dataset_ingestions`)
+
+- Fields:
+  - `id` (UUID string, primary key)
+  - `dataset_id` (FK -> `datasets.id`)
+  - `status` (string, defaults to `queued`)
+  - `created_at`, `updated_at` (UTC timestamps)
+- Relationships:
+  - Many-to-one with `Dataset`
+
 ### IdempotencyKey (`idempotency_keys`)
 
 - Composite primary key:

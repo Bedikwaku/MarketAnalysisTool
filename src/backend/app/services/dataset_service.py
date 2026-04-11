@@ -1,23 +1,45 @@
-from uuid import uuid4
+from sqlalchemy.orm import Session
 
+from app.repositories.dataset_repository import DatasetRepository
 
 class DatasetService:
-    def __init__(self) -> None:
-        self._datasets: dict[str, dict] = {}
+    def __init__(self, db: Session) -> None:
+        self.dataset_repository = DatasetRepository(db)
 
     def create_ingestion(self, provider: str, asset_class: str) -> dict:
-        dataset_id = str(uuid4())
-        payload = {
-            "dataset_id": dataset_id,
+        ingestion = self.dataset_repository.create_ingestion(provider=provider, asset_class=asset_class)
+        dataset = ingestion.dataset
+        return {
+            "ingestion_id": ingestion.id,
+            "dataset_id": dataset.id,
             "provider": provider,
             "asset_class": asset_class,
-            "status": "queued",
+            "version_id": dataset.version_id,
+            "status": ingestion.status,
+            "created_at": ingestion.created_at,
         }
-        self._datasets[dataset_id] = payload
-        return payload
 
     def list_datasets(self) -> list[dict]:
-        return list(self._datasets.values())
+        datasets = self.dataset_repository.list_datasets()
+        return [
+            {
+                "dataset_id": dataset.id,
+                "provider": dataset.provider,
+                "asset_class": dataset.asset_class,
+                "version_id": dataset.version_id,
+                "created_at": dataset.created_at,
+            }
+            for dataset in datasets
+        ]
 
     def get_dataset(self, dataset_id: str) -> dict | None:
-        return self._datasets.get(dataset_id)
+        dataset = self.dataset_repository.get_dataset(dataset_id)
+        if dataset is None:
+            return None
+        return {
+            "dataset_id": dataset.id,
+            "provider": dataset.provider,
+            "asset_class": dataset.asset_class,
+            "version_id": dataset.version_id,
+            "created_at": dataset.created_at,
+        }
