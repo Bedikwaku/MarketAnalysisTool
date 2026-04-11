@@ -32,9 +32,9 @@ When designing the system, consider the following:
 
 ## Commit Policy
 
-- After each completed commit-level task:
+- After each completed task:
   - Run `git add -A`.
-  - Run `git commit -m "<task-id>: <task-summary>"`.
+  - Run `git commit -m "[<task type>] <task-id>: <task-summary>"`. (Where `<task type>` is feat, doc, test, chore, etc., and `<task-id>` is the Task Owner + numeric ID from the ToDo (e.g., CTO-001) file, and `<task-summary>` is a brief description of the change.)
 - Do not batch multiple commit-level tasks into one commit unless the user approves.
 - If git is unavailable or repository is not initialized, notify the user immediately and ask how to proceed.
 
