@@ -38,5 +38,16 @@ npm run build
 ## Current Routes
 
 - `/` shared app shell + health status panel
-- `/runs` run workflow entry route (Task 020 extends this route)
+- `/runs` run creation, run list, run detail, and cancel workflow
 - `/compare` comparison entry route (Task 021 extends this route)
+
+## Runs Workflow (Task 020)
+
+The `/runs` screen currently supports:
+
+- Project and strategy selection
+- Run creation via backend `POST /api/v1/runs`
+- Run list retrieval via `GET /api/v1/runs`
+- Run detail retrieval via `GET /api/v1/runs/{run_id}`
+- Run cancellation via `POST /api/v1/runs/{run_id}/cancel`
+- UI states for loading, empty list, form validation, and backend envelope errors

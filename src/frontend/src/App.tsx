@@ -6,7 +6,7 @@ import { AsyncState } from "./components/AsyncState";
 import { AppShell } from "./layout/AppShell";
 import { ComparisonEntryRoute } from "./routes/ComparisonEntryRoute";
 import { HomeRoute } from "./routes/HomeRoute";
-import { RunsEntryRoute } from "./routes/RunsEntryRoute";
+import { RunsWorkflowRoute } from "./routes/RunsWorkflowRoute";
 
 export function App() {
   const apiClient = useMemo(() => createApiClient(), []);
@@ -48,7 +48,7 @@ export function App() {
       <AsyncState loading={loading} errorMessage={errorMessage} />
       <Routes>
         <Route path="/" element={<HomeRoute backendStatus={backendStatus} />} />
-        <Route path="/runs" element={<RunsEntryRoute />} />
+        <Route path="/runs" element={<RunsWorkflowRoute apiClient={apiClient} />} />
         <Route path="/compare" element={<ComparisonEntryRoute />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

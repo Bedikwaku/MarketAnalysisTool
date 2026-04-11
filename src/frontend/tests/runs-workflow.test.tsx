@@ -1,0 +1,118 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it } from "vitest";
+
+import { ApiClient, ApiClientError } from "../src/api/client";
+import type { RunSummary } from "../src/api/types";
+import { RunsWorkflowRoute } from "../src/routes/RunsWorkflowRoute";
+
+function buildClient(params?: { runs?: RunSummary[]; strategyCount?: number; failCreate?: boolean }): ApiClient {
+  const runs = params?.runs ? [...params.runs] : [];
+  const strategies = Array.from({ length: params?.strategyCount ?? 1 }).map((_, index) => ({
+    id: `s${index + 1}`,
+    name: `Strategy ${index + 1}`,
+  }));
+
+  const apiClient = {
+    health: async () => ({ status: "ok" }),
+    projects: {
+      list: async () => [{ id: "p1", name: "Project 1" }],
+      create: async () => ({ id: "p1", name: "Project 1" }),
+    },
+    strategies: {
+      listByProject: async () => strategies,
+      create: async () => ({ id: "s1", name: "Strategy 1" }),
+    },
+    runs: {
+      list: async () => runs,
+      create: async () => {
+        if (params?.failCreate) {
+          throw new ApiClientError({
+            code: "run_create_failed",
+            message: "Run creation failed",
+            requestId: "req-1",
+            status: 400,
+          });
+        }
+        const created: RunSummary = {
+          id: "run-1",
+          project_id: "p1",
+          strategy_id: "s1",
+          status: "queued",
+          dataset_version: "v-ui-default",
+          config_hash: "abc123",
+          seed: 42,
+          config: {},
+          metrics: {},
+          created_at: "2026-01-01T00:00:00Z",
+          updated_at: "2026-01-01T00:00:00Z",
+        };
+        runs.unshift(created);
+        return created;
+      },
+      get: async (runId: string) => runs.find((item) => item.id === runId) as RunSummary,
+      cancel: async (runId: string) => {
+        const run = runs.find((item) => item.id === runId) as RunSummary;
+        run.status = "canceled";
+        return run;
+      },
+      tearsheet: async () => ({ run_id: "run-1", status: "queued", summary: {} }),
+    },
+    datasets: {
+      list: async () => [],
+      get: async () => ({}),
+      createIngestion: async () => ({}),
+    },
+    validation: {
+      walkForward: async () => ({}),
+      leakageCheck: async () => ({}),
+    },
+    paper: {
+      createAccount: async () => ({}),
+      createDeployment: async () => ({}),
+      getDrift: async () => ({}),
+    },
+  };
+
+  return apiClient;
+}
+
+describe("runs workflow component", () => {
+  it("shows validation error when required selectors are missing", async () => {
+    const apiClient = buildClient({ strategyCount: 0 });
+
+    render(
+      <MemoryRouter>
+        <RunsWorkflowRoute apiClient={apiClient} />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Create Run" })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Create Run" }));
+    expect(screen.getByText("Project and strategy are required.")).toBeInTheDocument();
+  });
+
+  it("surfaces backend envelope errors on run creation", async () => {
+    const apiClient = buildClient({ failCreate: true });
+
+    render(
+      <MemoryRouter>
+        <RunsWorkflowRoute apiClient={apiClient} />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Create Run" })).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText("Strategy selector"), { target: { value: "s1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create Run" }));
+
+    await waitFor(() => {
+      expect(screen.getByText("run_create_failed: Run creation failed")).toBeInTheDocument();
+    });
+  });
+});
