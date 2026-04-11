@@ -20,15 +20,21 @@ describe("api client envelope parsing", () => {
       },
     }));
 
-    const client = createApiClient({ baseUrl: "http://localhost:8000", fetchImpl: fetchImpl as never });
+    const client = createApiClient({
+      baseUrl: "http://localhost:8000",
+      fetchImpl: fetchImpl as never,
+    });
     const projects = await client.projects.list();
 
     expect(projects).toEqual([{ id: "p1", name: "Project 1" }]);
-    expect(fetchImpl).toHaveBeenCalledWith("http://localhost:8000/api/v1/projects", {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-      body: undefined,
-    });
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "http://localhost:8000/api/v1/projects",
+      {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+        body: undefined,
+      },
+    );
   });
 
   it("throws ApiClientError for error envelopes", async () => {
@@ -39,12 +45,18 @@ describe("api client envelope parsing", () => {
         return {
           data: null,
           meta: { request_id: "req-404" },
-          error: { code: "project_not_found", message: "Project was not found" },
+          error: {
+            code: "project_not_found",
+            message: "Project was not found",
+          },
         };
       },
     }));
 
-    const client = createApiClient({ baseUrl: "http://localhost:8000", fetchImpl: fetchImpl as never });
+    const client = createApiClient({
+      baseUrl: "http://localhost:8000",
+      fetchImpl: fetchImpl as never,
+    });
 
     await expect(client.projects.list()).rejects.toBeInstanceOf(ApiClientError);
     await expect(client.projects.list()).rejects.toMatchObject({

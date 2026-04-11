@@ -11,14 +11,26 @@ export function AppShell({ children }: AppShellProps) {
       <header className="shell-header">
         <h1 className="shell-title">Research Control Room</h1>
         <nav className="shell-nav" aria-label="Primary Navigation">
-          <NavLink className={({ isActive }) => `shell-link${isActive ? " active" : ""}`} to="/">
+          <NavLink
+            className={({ isActive }) =>
+              `shell-link${isActive ? " active" : ""}`
+            }
+            to="/"
+          >
             Home
           </NavLink>
-          <NavLink className={({ isActive }) => `shell-link${isActive ? " active" : ""}`} to="/runs">
+          <NavLink
+            className={({ isActive }) =>
+              `shell-link${isActive ? " active" : ""}`
+            }
+            to="/runs"
+          >
             Runs Workflow
           </NavLink>
           <NavLink
-            className={({ isActive }) => `shell-link${isActive ? " active" : ""}`}
+            className={({ isActive }) =>
+              `shell-link${isActive ? " active" : ""}`
+            }
             to="/compare"
           >
             Compare

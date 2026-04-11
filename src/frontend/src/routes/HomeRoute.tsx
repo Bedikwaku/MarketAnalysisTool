@@ -10,8 +10,8 @@ export function HomeRoute({ backendStatus }: HomeRouteProps) {
         Backend health: <strong>{backendStatus}</strong>
       </p>
       <p className="muted">
-        Use the Runs Workflow route to create and monitor backtest runs. Sprint 2 UI delivery starts
-        there.
+        Use the Runs Workflow route to create and monitor backtest runs. Sprint
+        2 UI delivery starts there.
       </p>
     </section>
   );

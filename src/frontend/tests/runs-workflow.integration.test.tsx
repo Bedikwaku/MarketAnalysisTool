@@ -38,13 +38,18 @@ function buildStatefulClient(): ApiClient {
         runs.unshift(run);
         return run;
       },
-      get: async (runId: string) => runs.find((item) => item.id === runId) as RunSummary,
+      get: async (runId: string) =>
+        runs.find((item) => item.id === runId) as RunSummary,
       cancel: async (runId: string) => {
         const run = runs.find((item) => item.id === runId) as RunSummary;
         run.status = "canceled";
         return run;
       },
-      tearsheet: async () => ({ run_id: "run-1", status: "queued", summary: {} }),
+      tearsheet: async () => ({
+        run_id: "run-1",
+        status: "queued",
+        summary: {},
+      }),
     },
     datasets: {
       list: async () => [],
@@ -76,15 +81,23 @@ describe("runs workflow integration", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Create Run" })).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Create Run" }),
+      ).toBeInTheDocument();
     });
 
     await waitFor(() => {
-      expect(screen.getByRole("option", { name: "Strategy 1" })).toBeInTheDocument();
+      expect(
+        screen.getByRole("option", { name: "Strategy 1" }),
+      ).toBeInTheDocument();
     });
 
-    fireEvent.change(screen.getByLabelText("Project selector"), { target: { value: "p1" } });
-    fireEvent.change(screen.getByLabelText("Strategy selector"), { target: { value: "s1" } });
+    fireEvent.change(screen.getByLabelText("Project selector"), {
+      target: { value: "p1" },
+    });
+    fireEvent.change(screen.getByLabelText("Strategy selector"), {
+      target: { value: "s1" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Create Run" }));
 
     await waitFor(() => {

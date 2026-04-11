@@ -9,18 +9,39 @@ import { ComparisonRoute } from "../src/routes/ComparisonRoute";
 function buildClient(runs: RunSummary[]): ApiClient {
   return {
     health: async () => ({ status: "ok" }),
-    projects: { list: async () => [], create: async () => ({ id: "", name: "" }) },
-    strategies: { listByProject: async () => [], create: async () => ({ id: "", name: "" }) },
+    projects: {
+      list: async () => [],
+      create: async () => ({ id: "", name: "" }),
+    },
+    strategies: {
+      listByProject: async () => [],
+      create: async () => ({ id: "", name: "" }),
+    },
     runs: {
       list: async () => runs,
       create: async () => runs[0],
       get: async () => runs[0],
       cancel: async () => runs[0],
-      tearsheet: async () => ({ run_id: runs[0]?.id ?? "", status: "queued", summary: {} }),
+      tearsheet: async () => ({
+        run_id: runs[0]?.id ?? "",
+        status: "queued",
+        summary: {},
+      }),
     },
-    datasets: { list: async () => [], get: async () => ({}), createIngestion: async () => ({}) },
-    validation: { walkForward: async () => ({}), leakageCheck: async () => ({}) },
-    paper: { createAccount: async () => ({}), createDeployment: async () => ({}), getDrift: async () => ({}) },
+    datasets: {
+      list: async () => [],
+      get: async () => ({}),
+      createIngestion: async () => ({}),
+    },
+    validation: {
+      walkForward: async () => ({}),
+      leakageCheck: async () => ({}),
+    },
+    paper: {
+      createAccount: async () => ({}),
+      createDeployment: async () => ({}),
+      getDrift: async () => ({}),
+    },
   };
 }
 

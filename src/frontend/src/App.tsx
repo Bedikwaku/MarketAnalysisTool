@@ -28,7 +28,9 @@ export function App() {
         }
       } catch (error) {
         if (!canceled) {
-          setErrorMessage(error instanceof Error ? error.message : "Health check failed");
+          setErrorMessage(
+            error instanceof Error ? error.message : "Health check failed",
+          );
           setBackendStatus("unreachable");
         }
       } finally {
@@ -49,9 +51,18 @@ export function App() {
       <AsyncState loading={loading} errorMessage={errorMessage} />
       <Routes>
         <Route path="/" element={<HomeRoute backendStatus={backendStatus} />} />
-        <Route path="/runs" element={<RunsWorkflowRoute apiClient={apiClient} />} />
-        <Route path="/compare" element={<ComparisonRoute apiClient={apiClient} />} />
-        <Route path="/tearsheet/:runId" element={<TearsheetRoute apiClient={apiClient} />} />
+        <Route
+          path="/runs"
+          element={<RunsWorkflowRoute apiClient={apiClient} />}
+        />
+        <Route
+          path="/compare"
+          element={<ComparisonRoute apiClient={apiClient} />}
+        />
+        <Route
+          path="/tearsheet/:runId"
+          element={<TearsheetRoute apiClient={apiClient} />}
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>

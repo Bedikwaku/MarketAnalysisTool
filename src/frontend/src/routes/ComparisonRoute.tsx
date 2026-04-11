@@ -49,8 +49,14 @@ export function ComparisonRoute({ apiClient }: ComparisonRouteProps) {
     };
   }, [apiClient.runs]);
 
-  const leftRun = useMemo(() => runs.find((run) => run.id === leftRunId) ?? null, [runs, leftRunId]);
-  const rightRun = useMemo(() => runs.find((run) => run.id === rightRunId) ?? null, [runs, rightRunId]);
+  const leftRun = useMemo(
+    () => runs.find((run) => run.id === leftRunId) ?? null,
+    [runs, leftRunId],
+  );
+  const rightRun = useMemo(
+    () => runs.find((run) => run.id === rightRunId) ?? null,
+    [runs, rightRunId],
+  );
 
   const metricRows = useMemo(() => {
     const keys = new Set<string>();
@@ -58,7 +64,9 @@ export function ComparisonRoute({ apiClient }: ComparisonRouteProps) {
     Object.keys(rightRun?.metrics ?? {}).forEach((key) => keys.add(key));
 
     if (!keys.size) {
-      ["return_pct", "sharpe", "max_drawdown_pct"].forEach((key) => keys.add(key));
+      ["return_pct", "sharpe", "max_drawdown_pct"].forEach((key) =>
+        keys.add(key),
+      );
     }
 
     return [...keys].map((key) => ({
@@ -71,7 +79,9 @@ export function ComparisonRoute({ apiClient }: ComparisonRouteProps) {
   return (
     <section className="panel">
       <h2>Run Comparison</h2>
-      <p className="muted">Select two runs to compare status and key metrics side by side.</p>
+      <p className="muted">
+        Select two runs to compare status and key metrics side by side.
+      </p>
 
       <AsyncState loading={loading} errorMessage={errorMessage} />
 
@@ -81,10 +91,20 @@ export function ComparisonRoute({ apiClient }: ComparisonRouteProps) {
 
       {runs.length >= 2 ? (
         <>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", marginBottom: "1rem" }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: "0.75rem",
+              marginBottom: "1rem",
+            }}
+          >
             <label>
               Left run
-              <select value={leftRunId} onChange={(event) => setLeftRunId(event.target.value)}>
+              <select
+                value={leftRunId}
+                onChange={(event) => setLeftRunId(event.target.value)}
+              >
                 {runs.map((run) => (
                   <option key={run.id} value={run.id}>
                     {run.id}
@@ -94,7 +114,10 @@ export function ComparisonRoute({ apiClient }: ComparisonRouteProps) {
             </label>
             <label>
               Right run
-              <select value={rightRunId} onChange={(event) => setRightRunId(event.target.value)}>
+              <select
+                value={rightRunId}
+                onChange={(event) => setRightRunId(event.target.value)}
+              >
                 {runs.map((run) => (
                   <option key={run.id} value={run.id}>
                     {run.id}
@@ -104,11 +127,27 @@ export function ComparisonRoute({ apiClient }: ComparisonRouteProps) {
             </label>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: "0.75rem", marginBottom: "1rem" }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+              gap: "0.75rem",
+              marginBottom: "1rem",
+            }}
+          >
             <MetricCard label="Left Status" value={leftRun?.status ?? "n/a"} />
-            <MetricCard label="Right Status" value={rightRun?.status ?? "n/a"} />
-            <MetricCard label="Left Seed" value={leftRun ? String(leftRun.seed) : "n/a"} />
-            <MetricCard label="Right Seed" value={rightRun ? String(rightRun.seed) : "n/a"} />
+            <MetricCard
+              label="Right Status"
+              value={rightRun?.status ?? "n/a"}
+            />
+            <MetricCard
+              label="Left Seed"
+              value={leftRun ? String(leftRun.seed) : "n/a"}
+            />
+            <MetricCard
+              label="Right Seed"
+              value={rightRun ? String(rightRun.seed) : "n/a"}
+            />
           </div>
 
           <MetricsTable
@@ -118,9 +157,20 @@ export function ComparisonRoute({ apiClient }: ComparisonRouteProps) {
             metrics={metricRows}
           />
 
-          <div style={{ marginTop: "1rem", display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-            {leftRun ? <Link to={`/tearsheet/${leftRun.id}`}>Open Left Tearsheet</Link> : null}
-            {rightRun ? <Link to={`/tearsheet/${rightRun.id}`}>Open Right Tearsheet</Link> : null}
+          <div
+            style={{
+              marginTop: "1rem",
+              display: "flex",
+              gap: "0.75rem",
+              flexWrap: "wrap",
+            }}
+          >
+            {leftRun ? (
+              <Link to={`/tearsheet/${leftRun.id}`}>Open Left Tearsheet</Link>
+            ) : null}
+            {rightRun ? (
+              <Link to={`/tearsheet/${rightRun.id}`}>Open Right Tearsheet</Link>
+            ) : null}
           </div>
         </>
       ) : null}

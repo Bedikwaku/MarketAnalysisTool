@@ -5,11 +5,20 @@ import { describe, expect, it } from "vitest";
 import { ApiClient, ApiClientError } from "../src/api/client";
 import { TearsheetRoute } from "../src/routes/TearsheetRoute";
 
-function buildClient(params?: { fail?: boolean; emptySummary?: boolean }): ApiClient {
+function buildClient(params?: {
+  fail?: boolean;
+  emptySummary?: boolean;
+}): ApiClient {
   return {
     health: async () => ({ status: "ok" }),
-    projects: { list: async () => [], create: async () => ({ id: "", name: "" }) },
-    strategies: { listByProject: async () => [], create: async () => ({ id: "", name: "" }) },
+    projects: {
+      list: async () => [],
+      create: async () => ({ id: "", name: "" }),
+    },
+    strategies: {
+      listByProject: async () => [],
+      create: async () => ({ id: "", name: "" }),
+    },
     runs: {
       list: async () => [],
       create: async () => {
@@ -39,9 +48,20 @@ function buildClient(params?: { fail?: boolean; emptySummary?: boolean }): ApiCl
         };
       },
     },
-    datasets: { list: async () => [], get: async () => ({}), createIngestion: async () => ({}) },
-    validation: { walkForward: async () => ({}), leakageCheck: async () => ({}) },
-    paper: { createAccount: async () => ({}), createDeployment: async () => ({}), getDrift: async () => ({}) },
+    datasets: {
+      list: async () => [],
+      get: async () => ({}),
+      createIngestion: async () => ({}),
+    },
+    validation: {
+      walkForward: async () => ({}),
+      leakageCheck: async () => ({}),
+    },
+    paper: {
+      createAccount: async () => ({}),
+      createDeployment: async () => ({}),
+      getDrift: async () => ({}),
+    },
   };
 }
 
@@ -50,14 +70,21 @@ describe("tearsheet integration", () => {
     render(
       <MemoryRouter initialEntries={["/tearsheet/run-1"]}>
         <Routes>
-          <Route path="/tearsheet/:runId" element={<TearsheetRoute apiClient={buildClient({ emptySummary: true })} />} />
+          <Route
+            path="/tearsheet/:runId"
+            element={
+              <TearsheetRoute apiClient={buildClient({ emptySummary: true })} />
+            }
+          />
         </Routes>
       </MemoryRouter>,
     );
 
     await waitFor(() => {
       expect(screen.getByText("Run ID: run-1")).toBeInTheDocument();
-      expect(screen.getByText("No summary metrics available yet.")).toBeInTheDocument();
+      expect(
+        screen.getByText("No summary metrics available yet."),
+      ).toBeInTheDocument();
     });
   });
 
@@ -65,13 +92,18 @@ describe("tearsheet integration", () => {
     render(
       <MemoryRouter initialEntries={["/tearsheet/missing"]}>
         <Routes>
-          <Route path="/tearsheet/:runId" element={<TearsheetRoute apiClient={buildClient({ fail: true })} />} />
+          <Route
+            path="/tearsheet/:runId"
+            element={<TearsheetRoute apiClient={buildClient({ fail: true })} />}
+          />
         </Routes>
       </MemoryRouter>,
     );
 
     await waitFor(() => {
-      expect(screen.getByText("run_not_found: Run was not found")).toBeInTheDocument();
+      expect(
+        screen.getByText("run_not_found: Run was not found"),
+      ).toBeInTheDocument();
     });
   });
 });

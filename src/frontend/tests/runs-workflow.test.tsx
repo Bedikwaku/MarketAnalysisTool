@@ -6,12 +6,18 @@ import { ApiClient, ApiClientError } from "../src/api/client";
 import type { RunSummary } from "../src/api/types";
 import { RunsWorkflowRoute } from "../src/routes/RunsWorkflowRoute";
 
-function buildClient(params?: { runs?: RunSummary[]; strategyCount?: number; failCreate?: boolean }): ApiClient {
+function buildClient(params?: {
+  runs?: RunSummary[];
+  strategyCount?: number;
+  failCreate?: boolean;
+}): ApiClient {
   const runs = params?.runs ? [...params.runs] : [];
-  const strategies = Array.from({ length: params?.strategyCount ?? 1 }).map((_, index) => ({
-    id: `s${index + 1}`,
-    name: `Strategy ${index + 1}`,
-  }));
+  const strategies = Array.from({ length: params?.strategyCount ?? 1 }).map(
+    (_, index) => ({
+      id: `s${index + 1}`,
+      name: `Strategy ${index + 1}`,
+    }),
+  );
 
   const apiClient = {
     health: async () => ({ status: "ok" }),
@@ -50,13 +56,18 @@ function buildClient(params?: { runs?: RunSummary[]; strategyCount?: number; fai
         runs.unshift(created);
         return created;
       },
-      get: async (runId: string) => runs.find((item) => item.id === runId) as RunSummary,
+      get: async (runId: string) =>
+        runs.find((item) => item.id === runId) as RunSummary,
       cancel: async (runId: string) => {
         const run = runs.find((item) => item.id === runId) as RunSummary;
         run.status = "canceled";
         return run;
       },
-      tearsheet: async () => ({ run_id: "run-1", status: "queued", summary: {} }),
+      tearsheet: async () => ({
+        run_id: "run-1",
+        status: "queued",
+        summary: {},
+      }),
     },
     datasets: {
       list: async () => [],
@@ -88,11 +99,15 @@ describe("runs workflow component", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Create Run" })).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Create Run" }),
+      ).toBeInTheDocument();
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Create Run" }));
-    expect(screen.getByText("Project and strategy are required.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Project and strategy are required."),
+    ).toBeInTheDocument();
   });
 
   it("surfaces backend envelope errors on run creation", async () => {
@@ -105,14 +120,20 @@ describe("runs workflow component", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Create Run" })).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Create Run" }),
+      ).toBeInTheDocument();
     });
 
-    fireEvent.change(screen.getByLabelText("Strategy selector"), { target: { value: "s1" } });
+    fireEvent.change(screen.getByLabelText("Strategy selector"), {
+      target: { value: "s1" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Create Run" }));
 
     await waitFor(() => {
-      expect(screen.getByText("run_create_failed: Run creation failed")).toBeInTheDocument();
+      expect(
+        screen.getByText("run_create_failed: Run creation failed"),
+      ).toBeInTheDocument();
     });
   });
 });

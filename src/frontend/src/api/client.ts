@@ -5,7 +5,12 @@ export class ApiClientError extends Error {
   public readonly requestId: string;
   public readonly status: number;
 
-  constructor(params: { code: string; message: string; requestId: string; status: number }) {
+  constructor(params: {
+    code: string;
+    message: string;
+    requestId: string;
+    status: number;
+  }) {
     super(params.message);
     this.code = params.code;
     this.requestId = params.requestId;
@@ -40,10 +45,16 @@ export function createApiClient(params?: {
   baseUrl?: string;
   fetchImpl?: typeof fetch;
 }) {
-  const baseUrl = params?.baseUrl ?? import.meta.env.VITE_BACKEND_BASE_URL ?? "http://localhost:8000";
+  const baseUrl =
+    params?.baseUrl ??
+    import.meta.env.VITE_BACKEND_BASE_URL ??
+    "http://localhost:8000";
   const fetchImpl = params?.fetchImpl ?? fetch;
 
-  async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  async function request<T>(
+    path: string,
+    options: RequestOptions = {},
+  ): Promise<T> {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
@@ -61,7 +72,9 @@ export function createApiClient(params?: {
   }
 
   async function health() {
-    const response = await fetchImpl(`${baseUrl}/api/v1/health`, { method: "GET" });
+    const response = await fetchImpl(`${baseUrl}/api/v1/health`, {
+      method: "GET",
+    });
     if (!response.ok) {
       throw new ApiClientError({
         code: "health_unreachable",
@@ -76,18 +89,30 @@ export function createApiClient(params?: {
   return {
     health,
     projects: {
-      list: () => request<Array<{ id: string; name: string }>>("/api/v1/projects"),
+      list: () =>
+        request<Array<{ id: string; name: string }>>("/api/v1/projects"),
       create: (body: { name: string; description?: string }) =>
-        request<{ id: string; name: string }>("/api/v1/projects", { method: "POST", body }),
-    },
-    strategies: {
-      listByProject: (projectId: string) =>
-        request<Array<{ id: string; name: string }>>(`/api/v1/projects/${projectId}/strategies`),
-      create: (projectId: string, body: { name: string; description?: string; code?: string }) =>
-        request<{ id: string; name: string }>(`/api/v1/projects/${projectId}/strategies`, {
+        request<{ id: string; name: string }>("/api/v1/projects", {
           method: "POST",
           body,
         }),
+    },
+    strategies: {
+      listByProject: (projectId: string) =>
+        request<Array<{ id: string; name: string }>>(
+          `/api/v1/projects/${projectId}/strategies`,
+        ),
+      create: (
+        projectId: string,
+        body: { name: string; description?: string; code?: string },
+      ) =>
+        request<{ id: string; name: string }>(
+          `/api/v1/projects/${projectId}/strategies`,
+          {
+            method: "POST",
+            body,
+          },
+        ),
     },
     runs: {
       list: (filters?: { projectId?: string; strategyId?: string }) => {
@@ -112,11 +137,15 @@ export function createApiClient(params?: {
           idempotencyKey: crypto.randomUUID(),
         }),
       get: (runId: string) => request<RunSummary>(`/api/v1/runs/${runId}`),
-      cancel: (runId: string) => request<RunSummary>(`/api/v1/runs/${runId}/cancel`, { method: "POST" }),
+      cancel: (runId: string) =>
+        request<RunSummary>(`/api/v1/runs/${runId}/cancel`, { method: "POST" }),
       tearsheet: (runId: string) => request(`/api/v1/runs/${runId}/tearsheet`),
     },
     datasets: {
-      list: () => request<Array<{ dataset_id: string; provider: string }>>("/api/v1/datasets"),
+      list: () =>
+        request<Array<{ dataset_id: string; provider: string }>>(
+          "/api/v1/datasets",
+        ),
       get: (datasetId: string) => request(`/api/v1/datasets/${datasetId}`),
       createIngestion: (body: { provider: string; asset_class: string }) =>
         request("/api/v1/datasets/ingestions", { method: "POST", body }),
@@ -136,7 +165,8 @@ export function createApiClient(params?: {
           body,
           idempotencyKey: crypto.randomUUID(),
         }),
-      getDrift: (deploymentId: string) => request(`/api/v1/paper/deployments/${deploymentId}/drift`),
+      getDrift: (deploymentId: string) =>
+        request(`/api/v1/paper/deployments/${deploymentId}/drift`),
     },
   };
 }

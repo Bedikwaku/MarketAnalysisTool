@@ -34,7 +34,9 @@ export function TearsheetRoute({ apiClient }: TearsheetRouteProps) {
       setLoading(true);
       setErrorMessage("");
       try {
-        const response = (await apiClient.runs.tearsheet(targetRunId)) as TearsheetPayload;
+        const response = (await apiClient.runs.tearsheet(
+          targetRunId,
+        )) as TearsheetPayload;
         if (!canceled) {
           setPayload(response);
         }
@@ -56,15 +58,23 @@ export function TearsheetRoute({ apiClient }: TearsheetRouteProps) {
     };
   }, [apiClient.runs, targetRunId]);
 
-  const summaryRows = useMemo(() => Object.entries(payload?.summary ?? {}), [payload]);
+  const summaryRows = useMemo(
+    () => Object.entries(payload?.summary ?? {}),
+    [payload],
+  );
 
   return (
     <section className="panel">
       <h2>Tearsheet</h2>
-      <p className="muted">Current backend tearsheet payload rendered safely for Sprint 2 shell validation.</p>
+      <p className="muted">
+        Current backend tearsheet payload rendered safely for Sprint 2 shell
+        validation.
+      </p>
       <AsyncState loading={loading} errorMessage={errorMessage} />
 
-      {!targetRunId ? <p className="muted">Select a run from the comparison screen first.</p> : null}
+      {!targetRunId ? (
+        <p className="muted">Select a run from the comparison screen first.</p>
+      ) : null}
 
       {payload ? (
         <>
@@ -80,8 +90,22 @@ export function TearsheetRoute({ apiClient }: TearsheetRouteProps) {
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
-                  <th style={{ textAlign: "left", borderBottom: "1px solid rgba(19, 32, 49, 0.2)" }}>Metric</th>
-                  <th style={{ textAlign: "left", borderBottom: "1px solid rgba(19, 32, 49, 0.2)" }}>Value</th>
+                  <th
+                    style={{
+                      textAlign: "left",
+                      borderBottom: "1px solid rgba(19, 32, 49, 0.2)",
+                    }}
+                  >
+                    Metric
+                  </th>
+                  <th
+                    style={{
+                      textAlign: "left",
+                      borderBottom: "1px solid rgba(19, 32, 49, 0.2)",
+                    }}
+                  >
+                    Value
+                  </th>
                 </tr>
               </thead>
               <tbody>

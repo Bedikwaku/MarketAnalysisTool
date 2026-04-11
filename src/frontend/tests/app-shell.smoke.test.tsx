@@ -12,10 +12,20 @@ vi.mock("../src/api/client", async (importOriginal) => {
       health: async () => ({ status: "ok" }),
       projects: { list: vi.fn(), create: vi.fn() },
       strategies: { listByProject: vi.fn(), create: vi.fn() },
-      runs: { list: vi.fn(), create: vi.fn(), get: vi.fn(), cancel: vi.fn(), tearsheet: vi.fn() },
+      runs: {
+        list: vi.fn(),
+        create: vi.fn(),
+        get: vi.fn(),
+        cancel: vi.fn(),
+        tearsheet: vi.fn(),
+      },
       datasets: { list: vi.fn(), get: vi.fn(), createIngestion: vi.fn() },
       validation: { walkForward: vi.fn(), leakageCheck: vi.fn() },
-      paper: { createAccount: vi.fn(), createDeployment: vi.fn(), getDrift: vi.fn() },
+      paper: {
+        createAccount: vi.fn(),
+        createDeployment: vi.fn(),
+        getDrift: vi.fn(),
+      },
     }),
   };
 });
@@ -28,8 +38,12 @@ describe("app shell smoke", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("heading", { name: "Research Control Room" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Runs Workflow" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Research Control Room" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Runs Workflow" }),
+    ).toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByText(/Backend health:/)).toBeInTheDocument();

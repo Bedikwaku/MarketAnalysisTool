@@ -9,16 +9,48 @@ type MetricsTableProps = {
   }>;
 };
 
-export function MetricsTable({ title, leftRunLabel, rightRunLabel, metrics }: MetricsTableProps) {
+export function MetricsTable({
+  title,
+  leftRunLabel,
+  rightRunLabel,
+  metrics,
+}: MetricsTableProps) {
   return (
     <section>
       <h3>{title}</h3>
-      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.95rem" }}>
+      <table
+        style={{
+          width: "100%",
+          borderCollapse: "collapse",
+          fontSize: "0.95rem",
+        }}
+      >
         <thead>
           <tr>
-            <th style={{ textAlign: "left", borderBottom: "1px solid rgba(19, 32, 49, 0.2)" }}>Metric</th>
-            <th style={{ textAlign: "left", borderBottom: "1px solid rgba(19, 32, 49, 0.2)" }}>{leftRunLabel}</th>
-            <th style={{ textAlign: "left", borderBottom: "1px solid rgba(19, 32, 49, 0.2)" }}>{rightRunLabel}</th>
+            <th
+              style={{
+                textAlign: "left",
+                borderBottom: "1px solid rgba(19, 32, 49, 0.2)",
+              }}
+            >
+              Metric
+            </th>
+            <th
+              style={{
+                textAlign: "left",
+                borderBottom: "1px solid rgba(19, 32, 49, 0.2)",
+              }}
+            >
+              {leftRunLabel}
+            </th>
+            <th
+              style={{
+                textAlign: "left",
+                borderBottom: "1px solid rgba(19, 32, 49, 0.2)",
+              }}
+            >
+              {rightRunLabel}
+            </th>
           </tr>
         </thead>
         <tbody>
