@@ -39,7 +39,8 @@ npm run build
 
 - `/` shared app shell + health status panel
 - `/runs` run creation, run list, run detail, and cancel workflow
-- `/compare` comparison entry route (Task 021 extends this route)
+- `/compare` side-by-side run comparison with metric cards and metric table
+- `/tearsheet/:runId` tearsheet shell for backend tearsheet payload rendering
 
 ## Runs Workflow (Task 020)
 
@@ -51,3 +52,9 @@ The `/runs` screen currently supports:
 - Run detail retrieval via `GET /api/v1/runs/{run_id}`
 - Run cancellation via `POST /api/v1/runs/{run_id}/cancel`
 - UI states for loading, empty list, form validation, and backend envelope errors
+
+## Comparison And Tearsheet (Task 021)
+
+- Compare two runs side-by-side on status, seeds, and metric table rows.
+- Open tearsheet shells for either selected run directly from comparison.
+- Tearsheet route safely handles loading, missing runs, and empty summary payloads.

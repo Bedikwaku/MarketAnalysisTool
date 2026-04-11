@@ -4,9 +4,10 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { createApiClient } from "./api/client";
 import { AsyncState } from "./components/AsyncState";
 import { AppShell } from "./layout/AppShell";
-import { ComparisonEntryRoute } from "./routes/ComparisonEntryRoute";
+import { ComparisonRoute } from "./routes/ComparisonRoute";
 import { HomeRoute } from "./routes/HomeRoute";
 import { RunsWorkflowRoute } from "./routes/RunsWorkflowRoute";
+import { TearsheetRoute } from "./routes/TearsheetRoute";
 
 export function App() {
   const apiClient = useMemo(() => createApiClient(), []);
@@ -49,7 +50,8 @@ export function App() {
       <Routes>
         <Route path="/" element={<HomeRoute backendStatus={backendStatus} />} />
         <Route path="/runs" element={<RunsWorkflowRoute apiClient={apiClient} />} />
-        <Route path="/compare" element={<ComparisonEntryRoute />} />
+        <Route path="/compare" element={<ComparisonRoute apiClient={apiClient} />} />
+        <Route path="/tearsheet/:runId" element={<TearsheetRoute apiClient={apiClient} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>

@@ -1,0 +1,73 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it } from "vitest";
+
+import type { ApiClient } from "../src/api/client";
+import type { RunSummary } from "../src/api/types";
+import { ComparisonRoute } from "../src/routes/ComparisonRoute";
+
+function buildClient(runs: RunSummary[]): ApiClient {
+  return {
+    health: async () => ({ status: "ok" }),
+    projects: { list: async () => [], create: async () => ({ id: "", name: "" }) },
+    strategies: { listByProject: async () => [], create: async () => ({ id: "", name: "" }) },
+    runs: {
+      list: async () => runs,
+      create: async () => runs[0],
+      get: async () => runs[0],
+      cancel: async () => runs[0],
+      tearsheet: async () => ({ run_id: runs[0]?.id ?? "", status: "queued", summary: {} }),
+    },
+    datasets: { list: async () => [], get: async () => ({}), createIngestion: async () => ({}) },
+    validation: { walkForward: async () => ({}), leakageCheck: async () => ({}) },
+    paper: { createAccount: async () => ({}), createDeployment: async () => ({}), getDrift: async () => ({}) },
+  };
+}
+
+describe("comparison metric rendering", () => {
+  it("renders side-by-side metrics for two runs", async () => {
+    const runs: RunSummary[] = [
+      {
+        id: "run-2",
+        project_id: "p1",
+        strategy_id: "s1",
+        status: "queued",
+        dataset_version: "v2",
+        config_hash: "hash-2",
+        seed: 12,
+        config: {},
+        metrics: { return_pct: 1.2, sharpe: 0.9 },
+        created_at: "2026-01-02T00:00:00Z",
+        updated_at: "2026-01-02T00:00:00Z",
+      },
+      {
+        id: "run-1",
+        project_id: "p1",
+        strategy_id: "s1",
+        status: "canceled",
+        dataset_version: "v1",
+        config_hash: "hash-1",
+        seed: 11,
+        config: {},
+        metrics: { return_pct: 0.7, sharpe: 0.6 },
+        created_at: "2026-01-01T00:00:00Z",
+        updated_at: "2026-01-01T00:00:00Z",
+      },
+    ];
+
+    render(
+      <MemoryRouter>
+        <ComparisonRoute apiClient={buildClient(runs)} />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Metric Comparison")).toBeInTheDocument();
+    });
+
+    expect(screen.getByText("Left Status")).toBeInTheDocument();
+    expect(screen.getByText("Right Status")).toBeInTheDocument();
+    expect(screen.getByText("1.2000")).toBeInTheDocument();
+    expect(screen.getByText("0.7000")).toBeInTheDocument();
+  });
+});
