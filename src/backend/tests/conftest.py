@@ -1,6 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -10,19 +11,34 @@ from app.main import app
 
 
 @pytest.fixture()
-def client() -> TestClient:
+def test_engine() -> Engine:
     engine = create_engine(
         "sqlite+pysqlite:///:memory:",
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
         future=True,
     )
-    testing_session_local = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
     Base.metadata.create_all(bind=engine)
+    yield engine
+    Base.metadata.drop_all(bind=engine)
+    engine.dispose()
 
+
+@pytest.fixture()
+def session_factory(test_engine: Engine):
+    return sessionmaker(bind=test_engine, autoflush=False, autocommit=False)
+
+
+@pytest.fixture()
+def request_id_header() -> dict[str, str]:
+    return {"X-Request-ID": "req-fixed-001"}
+
+
+@pytest.fixture()
+def client(session_factory) -> TestClient:
     def override_get_db():
-        db = testing_session_local()
+        db = session_factory()
         try:
             yield db
         finally:
@@ -34,4 +50,3 @@ def client() -> TestClient:
         yield test_client
 
     app.dependency_overrides.clear()
-    Base.metadata.drop_all(bind=engine)

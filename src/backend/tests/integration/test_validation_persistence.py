@@ -1,3 +1,4 @@
+import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
@@ -5,6 +6,8 @@ from app.db.base import Base
 from app.db import models_registry as _models_registry  # noqa: F401
 from app.db.models.validation_run import ValidationRun
 from app.services.validation_service import ValidationService
+
+pytestmark = pytest.mark.integration
 
 
 def test_validation_runs_persist_across_engine_restart(tmp_path) -> None:

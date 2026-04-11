@@ -1,9 +1,12 @@
+import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from app.db.base import Base
 from app.db import models_registry as _models_registry  # noqa: F401
 from app.services.dataset_service import DatasetService
+
+pytestmark = pytest.mark.integration
 
 
 def test_dataset_records_survive_engine_restart(tmp_path) -> None:

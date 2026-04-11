@@ -1,3 +1,4 @@
+import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
@@ -6,6 +7,8 @@ from app.db.models.project import Project
 from app.db.models.strategy import Strategy
 from app.db import models_registry as _models_registry  # noqa: F401
 from app.repositories.run_repository import RunRepository
+
+pytestmark = pytest.mark.integration
 
 
 def test_run_replay_metadata_is_immutable_after_status_update(tmp_path) -> None:

@@ -162,6 +162,23 @@ Pass criteria:
 - Every material metric must have at least one deterministic golden test.
 - Every defect in production or paper must result in a regression test before close.
 
+## Sprint 2 CI Quality Gates
+
+- Backend CI must run lint, type checks, and test suites with `--cov-fail-under=100`.
+- Backend integration suites must include persisted dataset, validation, paper, and replay metadata flows.
+- Error envelope and request ID regression tests are required for all newly stateful routes.
+- Frontend CI must run lint and test commands on every change under `src/frontend`.
+- Workflow status checks `backend`, `frontend`, and `quality-gate` must all pass before merge.
+
+## Sprint 2 Critical Path Regression Suites
+
+- `tests/integration/test_dataset_validation_paper_flow.py`
+- `tests/integration/test_error_contract_regressions.py`
+- `tests/integration/test_run_replay_metadata.py`
+- `tests/integration/test_paper_persistence.py`
+- `tests/integration/test_validation_persistence.py`
+- `tests/integration/test_datasets_persistence.py`
+
 ## Release Exit Criteria
 
 - 100% pass on critical-path suites (Data, Engine, Cost, Risk, Paper Bridge).

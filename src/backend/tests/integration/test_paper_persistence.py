@@ -1,9 +1,12 @@
+import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from app.db.base import Base
 from app.db import models_registry as _models_registry  # noqa: F401
 from app.services.paper_service import PaperService
+
+pytestmark = pytest.mark.integration
 
 
 def test_paper_records_persist_and_drift_is_deterministic(tmp_path) -> None:
