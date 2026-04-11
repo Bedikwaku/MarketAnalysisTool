@@ -46,6 +46,20 @@ def create_run(
     return success_envelope(data=run_payload, request_id=request_id)
 
 
+@router.get("/runs")
+def list_runs(
+    request: Request,
+    db: Session = Depends(get_db),
+    request_id: str = Depends(get_request_id),
+    project_id: str | None = None,
+    strategy_id: str | None = None,
+) -> dict:
+    service = RunService(db)
+    runs = service.list(project_id=project_id, strategy_id=strategy_id)
+    data = [RunOut.model_validate(run).model_dump(mode="json") for run in runs]
+    return success_envelope(data=data, request_id=request_id)
+
+
 @router.get("/runs/{run_id}")
 def get_run(
     run_id: str,

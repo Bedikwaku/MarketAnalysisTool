@@ -27,6 +27,7 @@ class RunRepoStub:
     def __init__(self, run):
         self.run = run
         self.updated_status = None
+        self.list_args = None
 
     def create(self, *, project_id: str, strategy_id: str, config: dict):
         self.run.project_id = project_id
@@ -41,6 +42,10 @@ class RunRepoStub:
         self.updated_status = status
         run.status = status
         return run
+
+    def list(self, *, project_id: str | None = None, strategy_id: str | None = None):
+        self.list_args = {"project_id": project_id, "strategy_id": strategy_id}
+        return [self.run]
 
 
 def _build_service(project, strategy, run):
@@ -113,3 +118,16 @@ def test_tearsheet_uses_metric_defaults() -> None:
     assert payload["summary"]["return_pct"] == 1.5
     assert payload["summary"]["sharpe"] == 0.0
     assert payload["summary"]["max_drawdown_pct"] == 0.0
+
+
+def test_list_forwards_optional_filters_to_repository() -> None:
+    run = SimpleNamespace(id="r1", status="queued", metrics={})
+    project = SimpleNamespace(id="p1")
+    strategy = SimpleNamespace(id="s1", project_id="p1")
+    service = _build_service(project=project, strategy=strategy, run=run)
+
+    items = service.list(project_id="p1", strategy_id="s1")
+
+    assert len(items) == 1
+    assert items[0].id == "r1"
+    assert service.run_repository.list_args == {"project_id": "p1", "strategy_id": "s1"}

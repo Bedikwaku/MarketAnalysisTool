@@ -59,6 +59,9 @@ class RunService:
             )
         return self.run_repository.update_status(run, "canceled")
 
+    def list(self, *, project_id: str | None = None, strategy_id: str | None = None):
+        return self.run_repository.list(project_id=project_id, strategy_id=strategy_id)
+
     def tearsheet(self, run_id: str) -> dict:
         run = self.get(run_id)
         return {

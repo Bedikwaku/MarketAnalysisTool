@@ -14,6 +14,9 @@ class RunOut(BaseModel):
     project_id: str
     strategy_id: str
     status: str
+    dataset_version: str
+    config_hash: str
+    seed: int
     config: dict
     metrics: dict
     created_at: datetime

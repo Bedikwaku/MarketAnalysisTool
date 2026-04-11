@@ -131,10 +131,23 @@ curl -X GET http://localhost:8000/api/v1/health
 - Creates a queued backtest run.
 - Requires header `Idempotency-Key`.
 - If the same key is reused for the endpoint, returns the original run payload.
+- Stores immutable replay metadata on create:
+  - `dataset_version`
+  - `config_hash`
+  - `seed`
+
+### GET /api/v1/runs
+
+- Lists runs ordered by newest first.
+- Optional query filters:
+  - `project_id`
+  - `strategy_id`
+- Response `200`: success envelope with run list including replay metadata fields.
 
 ### GET /api/v1/runs/{run_id}
 
 - Fetches a run by ID.
+- Includes replay metadata fields: `dataset_version`, `config_hash`, `seed`.
 - Response `404` error code `run_not_found` when missing.
 
 ### POST /api/v1/runs/{run_id}/cancel
