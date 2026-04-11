@@ -194,20 +194,21 @@ curl -X GET http://localhost:8000/api/v1/health
 
 ### POST /api/v1/paper/accounts
 
-- Creates a paper account.
-- Sprint 1 behavior: stub implementation.
+- Creates and persists a paper account.
+- Response `200`: success envelope with `account_id`, `provider`, `label`, `status`, `created_at`.
 
 ### POST /api/v1/paper/deployments
 
-- Creates paper deployment request.
+- Creates and persists a paper deployment request.
 - Requires header `Idempotency-Key`.
-- Sprint 1 behavior: stub implementation.
+- Uses idempotency persistence keyed by endpoint and header value.
+- Response `200`: success envelope with `deployment_id`, `account_id`, `strategy_id`, `status`, `created_at`.
 
 ### GET /api/v1/paper/deployments/{deployment_id}/drift
 
-- Returns drift payload for deployment.
+- Returns deterministic baseline drift payload derived from persisted deployment state.
 - Response `404` error code `deployment_not_found` when missing.
-- Sprint 1 behavior: stub implementation.
+- Response `200`: success envelope with `deployment_id`, `drift_score`, `threshold`, `status`.
 
 ## Error Behavior (Framework Defaults)
 

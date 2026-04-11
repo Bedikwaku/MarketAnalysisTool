@@ -84,6 +84,31 @@ This document describes models currently implemented in backend code for runtime
 - Purpose:
   - Persists walk-forward and leakage-check validation lifecycle records for auditability.
 
+### PaperAccount (`paper_accounts`)
+
+- Fields:
+  - `id` (UUID string, primary key)
+  - `provider` (string, required)
+  - `label` (string, required)
+  - `status` (string, defaults to `active`)
+  - `created_at`, `updated_at` (UTC timestamps)
+- Relationships:
+  - One-to-many with `PaperDeployment`
+
+### PaperDeployment (`paper_deployments`)
+
+- Fields:
+  - `id` (UUID string, primary key)
+  - `account_id` (FK -> `paper_accounts.id`)
+  - `strategy_id` (string, indexed, required)
+  - `status` (string, defaults to `queued`)
+  - `created_at`, `updated_at` (UTC timestamps)
+- Relationships:
+  - Many-to-one with `PaperAccount`
+- Drift baseline notes:
+  - Drift score is deterministically derived from persisted deployment identifiers.
+  - Threshold baseline is fixed at `0.15` for Sprint 2 monitoring.
+
 ### IdempotencyKey (`idempotency_keys`)
 
 - Composite primary key:
