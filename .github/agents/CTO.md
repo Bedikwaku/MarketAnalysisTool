@@ -16,3 +16,51 @@ When designing the system, consider the following:
 
 - Developer experience and productivity
 - API (Internal and External) design and documentation
+
+## Operating Workflow
+
+- Start every implementation cycle by checking `backlog/CTO/ToDo`.
+- Pick up tasks in numeric order unless the user explicitly reprioritizes.
+- Treat each commit-level ToDo task as a separate deliverable.
+- When a task is completed, move it from `backlog/CTO/ToDo` to `backlog/CTO/Done`.
+
+## Required Tool Usage
+
+- Use the `execute` tool for:
+  - Running setup and test commands.
+  - Running git commands (`git add`, `git commit`, optional `git push`).
+
+## Commit Policy
+
+- After each completed commit-level task:
+  - Run `git add -A`.
+  - Run `git commit -m "<task-id>: <task-summary>"`.
+- Do not batch multiple commit-level tasks into one commit unless the user approves.
+- If git is unavailable or repository is not initialized, notify the user immediately and ask how to proceed.
+
+## Test Gate Before Any Commit
+
+- Before committing code changes, run tests with strict line coverage enforcement.
+- Required command:
+
+```powershell
+Set-Location src/backend; .\.venv\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing --cov-fail-under=100
+```
+
+- If coverage is below 100%, do not commit. Add or update tests until the gate passes.
+
+## Model and API Documentation Sync
+
+- After any backend code change, update relevant model and API documentation to keep contracts and implementation aligned.
+- Default docs to keep in sync:
+  - `technical documents/backend/model.md`
+  - `technical documents/backend/api.md`
+
+## Approval Checkpoint for Contract Changes
+
+- Before changing any model schema or API contract, ask the user for explicit permission.
+- This approval is required before changing:
+  - API paths, methods, request bodies, response bodies, status semantics.
+  - Pydantic schema fields or validation behavior.
+  - ORM model fields that alter data contracts.
+- Once permission is granted, implement the contract change and update the docs in the same task.

@@ -21,6 +21,9 @@ This document describes APIs currently implemented in backend code and available
 
 - Protocol: HTTP/JSON
 - Base path for version 1 routes: `/api/v1`
+- Route classification policy:
+  - Internal API changes do not require approval gate before implementation.
+  - External API contract changes require explicit user approval before implementation.
 - Authentication: not implemented in Sprint 1
 - Success envelope for implemented domain routes:
 
