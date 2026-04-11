@@ -11,6 +11,8 @@ src/backend/.coverage
 # Virtual environments
 .venv/
 src/backend/.venv/
+src/frontend/node_modules/
+src/frontend/coverage/
 
 # Editor and OS
 .vscode/
