@@ -13,6 +13,8 @@ src/backend/.coverage
 src/backend/.venv/
 src/frontend/node_modules/
 src/frontend/coverage/
+src/frontend/dist/
+src/frontend/*.tsbuildinfo
 
 # Editor and OS
 .vscode/
