@@ -52,6 +52,19 @@ This document describes APIs currently implemented in backend code and available
 - Request ID middleware:
   - Accepts inbound `X-Request-ID` if provided.
   - Returns `X-Request-ID` response header for all requests.
+- Access logging middleware:
+  - Emits one `app.access` info log entry per completed request.
+  - Includes method, path, status, duration, and request ID for correlation with frontend logs.
+- CORS policy:
+  - Configured through `CORS_ALLOW_ORIGINS` environment variable (comma-separated list).
+  - Also configured through `CORS_ALLOW_ORIGIN_REGEX` (single regex).
+  - Default allowed origins are local frontend dev and preview hosts:
+    - `http://localhost:5173`
+    - `http://127.0.0.1:5173`
+    - `http://localhost:4173`
+    - `http://127.0.0.1:4173`
+  - Default regex allows localhost and 127.0.0.1 on any port (for dynamic Vite ports such as 5174).
+  - Supports credentialed browser requests and standard preflight behavior.
 - Idempotency key enforcement:
   - Required for `POST /api/v1/runs`
   - Required for `POST /api/v1/paper/deployments`
@@ -242,6 +255,7 @@ curl -X GET http://localhost:8000/api/v1/health
 - `test_datasets_api.py`
 - `test_validation_api.py`
 - `test_paper_api.py`
+- `test_cors.py`
 - `tests/integration/test_api_smoke.py`
 
 ## Future Endpoint Additions

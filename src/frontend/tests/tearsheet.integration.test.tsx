@@ -8,6 +8,7 @@ import { TearsheetRoute } from "../src/routes/TearsheetRoute";
 function buildClient(params?: {
   fail?: boolean;
   emptySummary?: boolean;
+  networkFail?: boolean;
 }): ApiClient {
   return {
     health: async () => ({ status: "ok" }),
@@ -31,6 +32,16 @@ function buildClient(params?: {
         throw new Error("unused");
       },
       tearsheet: async () => {
+        if (params?.networkFail) {
+          throw new ApiClientError({
+            code: "network_error",
+            message:
+              "Failed to reach backend at http://localhost:8000. Failed to fetch.",
+            requestId: "",
+            status: 0,
+          });
+        }
+
         if (params?.fail) {
           throw new ApiClientError({
             code: "run_not_found",
@@ -103,6 +114,29 @@ describe("tearsheet integration", () => {
     await waitFor(() => {
       expect(
         screen.getByText("run_not_found: Run was not found"),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("renders network_error when backend is unreachable", async () => {
+    render(
+      <MemoryRouter initialEntries={["/tearsheet/run-1"]}>
+        <Routes>
+          <Route
+            path="/tearsheet/:runId"
+            element={
+              <TearsheetRoute apiClient={buildClient({ networkFail: true })} />
+            }
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          "network_error: Failed to reach backend at http://localhost:8000. Failed to fetch.",
+        ),
       ).toBeInTheDocument();
     });
   });

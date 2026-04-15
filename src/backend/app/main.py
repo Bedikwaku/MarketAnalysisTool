@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_v1_router
 from app.core.config import get_settings
@@ -14,8 +15,13 @@ from app.errors.http_handlers import (
 	unhandled_exception_handler,
 	validation_exception_handler,
 )
+from app.middleware.access_log import AccessLogMiddleware
 from app.middleware.request_id import RequestIdMiddleware
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+
+def _parse_csv(value: str) -> list[str]:
+	return [item.strip() for item in value.split(",") if item.strip()]
 
 
 def create_app() -> FastAPI:
@@ -23,7 +29,16 @@ def create_app() -> FastAPI:
 	configure_logging(settings.log_level)
 
 	application = FastAPI(title=settings.app_name, version=settings.app_version)
+	application.add_middleware(
+		CORSMiddleware,
+		allow_origins=_parse_csv(settings.cors_allow_origins),
+		allow_origin_regex=settings.cors_allow_origin_regex,
+		allow_credentials=True,
+		allow_methods=["*"],
+		allow_headers=["*"],
+	)
 	application.add_middleware(RequestIdMiddleware)
+	application.add_middleware(AccessLogMiddleware)
 
 	application.add_exception_handler(ApiError, api_error_handler)
 	application.add_exception_handler(RequestValidationError, validation_exception_handler)

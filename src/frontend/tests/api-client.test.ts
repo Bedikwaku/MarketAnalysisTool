@@ -29,11 +29,15 @@ describe("api client envelope parsing", () => {
     expect(projects).toEqual([{ id: "p1", name: "Project 1" }]);
     expect(fetchImpl).toHaveBeenCalledWith(
       "http://localhost:8000/api/v1/projects",
-      {
+      expect.objectContaining({
         method: "GET",
-        headers: { "Content-Type": "application/json" },
+        headers: expect.objectContaining({
+          "Content-Type": "application/json",
+          "X-Request-ID": expect.any(String),
+        }),
         body: undefined,
-      },
+        signal: expect.any(AbortSignal),
+      }),
     );
   });
 
@@ -64,5 +68,45 @@ describe("api client envelope parsing", () => {
       requestId: "req-404",
       status: 404,
     });
+  });
+
+  it("throws network_error when fetch fails before response", async () => {
+    const fetchImpl = vi.fn(async () => {
+      throw new TypeError("Failed to fetch");
+    });
+
+    const client = createApiClient({
+      baseUrl: "http://localhost:8000",
+      fetchImpl: fetchImpl as never,
+    });
+
+    await expect(client.projects.list()).rejects.toMatchObject({
+      code: "network_error",
+      status: 0,
+    });
+  });
+
+  it("throws network_error when request times out", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchImpl = vi.fn(() => new Promise<Response>(() => {}));
+
+      const client = createApiClient({
+        baseUrl: "http://localhost:8000",
+        fetchImpl: fetchImpl as never,
+        requestTimeoutMs: 50,
+      });
+
+      const pending = client.projects.list();
+      const assertion = expect(pending).rejects.toMatchObject({
+        code: "network_error",
+        status: 0,
+      });
+
+      await vi.advanceTimersByTimeAsync(60);
+      await assertion;
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

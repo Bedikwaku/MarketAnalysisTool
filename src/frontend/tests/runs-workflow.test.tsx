@@ -10,6 +10,7 @@ function buildClient(params?: {
   runs?: RunSummary[];
   strategyCount?: number;
   failCreate?: boolean;
+  failProjectsList?: boolean;
 }): ApiClient {
   const runs = params?.runs ? [...params.runs] : [];
   const strategies = Array.from({ length: params?.strategyCount ?? 1 }).map(
@@ -22,7 +23,18 @@ function buildClient(params?: {
   const apiClient = {
     health: async () => ({ status: "ok" }),
     projects: {
-      list: async () => [{ id: "p1", name: "Project 1" }],
+      list: async () => {
+        if (params?.failProjectsList) {
+          throw new ApiClientError({
+            code: "network_error",
+            message:
+              "Failed to reach backend at http://localhost:8000. Failed to fetch.",
+            requestId: "",
+            status: 0,
+          });
+        }
+        return [{ id: "p1", name: "Project 1" }];
+      },
       create: async () => ({ id: "p1", name: "Project 1" }),
     },
     strategies: {
@@ -133,6 +145,24 @@ describe("runs workflow component", () => {
     await waitFor(() => {
       expect(
         screen.getByText("run_create_failed: Run creation failed"),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("surfaces network_error when backend cannot be reached", async () => {
+    const apiClient = buildClient({ failProjectsList: true });
+
+    render(
+      <MemoryRouter>
+        <RunsWorkflowRoute apiClient={apiClient} />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          "network_error: Failed to reach backend at http://localhost:8000. Failed to fetch.",
+        ),
       ).toBeInTheDocument();
     });
   });

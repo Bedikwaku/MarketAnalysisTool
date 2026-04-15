@@ -2,11 +2,11 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 
-import type { ApiClient } from "../src/api/client";
+import { ApiClient, ApiClientError } from "../src/api/client";
 import type { RunSummary } from "../src/api/types";
 import { ComparisonRoute } from "../src/routes/ComparisonRoute";
 
-function buildClient(runs: RunSummary[]): ApiClient {
+function buildClient(runs: RunSummary[], failRunsList = false): ApiClient {
   return {
     health: async () => ({ status: "ok" }),
     projects: {
@@ -18,7 +18,18 @@ function buildClient(runs: RunSummary[]): ApiClient {
       create: async () => ({ id: "", name: "" }),
     },
     runs: {
-      list: async () => runs,
+      list: async () => {
+        if (failRunsList) {
+          throw new ApiClientError({
+            code: "network_error",
+            message:
+              "Failed to reach backend at http://localhost:8000. Failed to fetch.",
+            requestId: "",
+            status: 0,
+          });
+        }
+        return runs;
+      },
       create: async () => runs[0],
       get: async () => runs[0],
       cancel: async () => runs[0],
@@ -90,5 +101,21 @@ describe("comparison metric rendering", () => {
     expect(screen.getByText("Right Status")).toBeInTheDocument();
     expect(screen.getByText("1.2000")).toBeInTheDocument();
     expect(screen.getByText("0.7000")).toBeInTheDocument();
+  });
+
+  it("renders network_error when runs cannot be loaded", async () => {
+    render(
+      <MemoryRouter>
+        <ComparisonRoute apiClient={buildClient([], true)} />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          "network_error: Failed to reach backend at http://localhost:8000. Failed to fetch.",
+        ),
+      ).toBeInTheDocument();
+    });
   });
 });

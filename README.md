@@ -46,7 +46,7 @@ Set-Location .\src\backend
 2. Start FastAPI with auto-reload:
 
 ```powershell
-uvicorn app.main:app --reload --port 8000
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
 ### Terminal 2: Frontend UI
@@ -69,6 +69,20 @@ To override the backend URL for frontend requests:
 
 ```powershell
 $env:VITE_BACKEND_BASE_URL="http://localhost:8000"
+npm run dev
+```
+
+To enable verbose frontend API diagnostics in the browser console:
+
+```powershell
+$env:VITE_LOG_LEVEL="debug"
+npm run dev
+```
+
+To tune frontend API timeout behavior (milliseconds):
+
+```powershell
+$env:VITE_BACKEND_REQUEST_TIMEOUT_MS="8000"
 npm run dev
 ```
 
@@ -103,8 +117,16 @@ Set-Location .\src\backend
 2. Start FastAPI in production mode (no reload):
 
 ```powershell
-uvicorn app.main:app --host 0.0.0.0 --port 8000
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
+
+To raise backend logging verbosity in either mode:
+
+```powershell
+$env:LOG_LEVEL="DEBUG"
+```
+
+Then start the backend process.
 
 ### Frontend
 
