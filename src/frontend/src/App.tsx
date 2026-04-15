@@ -5,6 +5,7 @@ import { createApiClient } from "./api/client";
 import { AsyncState } from "./components/AsyncState";
 import { AppShell } from "./layout/AppShell";
 import { ComparisonRoute } from "./routes/ComparisonRoute";
+import { DemoModeRoute } from "./routes/DemoModeRoute";
 import { HomeRoute } from "./routes/HomeRoute";
 import { RunsWorkflowRoute } from "./routes/RunsWorkflowRoute";
 import { TearsheetRoute } from "./routes/TearsheetRoute";
@@ -63,6 +64,7 @@ export function App() {
           path="/tearsheet/:runId"
           element={<TearsheetRoute apiClient={apiClient} />}
         />
+        <Route path="/demo" element={<DemoModeRoute apiClient={apiClient} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>

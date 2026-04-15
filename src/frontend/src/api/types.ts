@@ -29,3 +29,43 @@ export type RunSummary = {
   created_at: string;
   updated_at: string;
 };
+
+export type DemoMarketField = "open" | "close" | "volume";
+
+export type DemoMarketRange = "1M" | "3M" | "6M" | "1Y" | "3Y" | "5Y" | "ALL";
+
+export type DemoMarketInterval = "1d";
+
+export type DemoMarketPoint = {
+  date: string;
+  value: number;
+};
+
+export type DemoMarketSeriesItem = {
+  symbol: string;
+  display_name: string;
+  currency: string;
+  provider: string;
+  points: DemoMarketPoint[];
+  metadata: {
+    requested_field: DemoMarketField;
+    served_field: DemoMarketField;
+    point_count: number;
+    lag_days: number;
+    partial: boolean;
+  };
+};
+
+export type DemoMarketWarning = {
+  symbol: string;
+  code: string;
+  message: string;
+};
+
+export type DemoMarketSeriesResponse = {
+  field: DemoMarketField;
+  range: DemoMarketRange;
+  interval: DemoMarketInterval;
+  series: DemoMarketSeriesItem[];
+  warnings: DemoMarketWarning[];
+};

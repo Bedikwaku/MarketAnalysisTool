@@ -35,6 +35,14 @@ export function AppShell({ children }: AppShellProps) {
           >
             Compare
           </NavLink>
+          <NavLink
+            className={({ isActive }) =>
+              `shell-link${isActive ? " active" : ""}`
+            }
+            to="/demo"
+          >
+            Demo Mode
+          </NavLink>
         </nav>
       </header>
       <main className="shell-content">{children}</main>

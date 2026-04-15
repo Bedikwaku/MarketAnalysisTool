@@ -26,6 +26,9 @@ vi.mock("../src/api/client", async (importOriginal) => {
         createDeployment: vi.fn(),
         getDrift: vi.fn(),
       },
+      demo: {
+        marketSeries: vi.fn(),
+      },
     }),
   };
 });

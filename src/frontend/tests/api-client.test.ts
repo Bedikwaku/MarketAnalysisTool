@@ -109,4 +109,39 @@ describe("api client envelope parsing", () => {
       vi.useRealTimers();
     }
   });
+
+  it("builds demo market series query params", async () => {
+    const fetchImpl = vi.fn(async () => ({
+      status: 200,
+      ok: true,
+      async json() {
+        return buildEnvelope({
+          field: "close",
+          range: "1Y",
+          interval: "1d",
+          series: [],
+          warnings: [],
+        });
+      },
+    }));
+
+    const client = createApiClient({
+      baseUrl: "http://localhost:8000",
+      fetchImpl: fetchImpl as never,
+    });
+
+    await client.demo.marketSeries({
+      symbols: ["SPY", "BTC-USD"],
+      field: "close",
+      range: "3M",
+      interval: "1d",
+    });
+
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "http://localhost:8000/api/v1/demo/market/series?symbols=SPY%2CBTC-USD&field=close&range=3M&interval=1d",
+      expect.objectContaining({
+        method: "GET",
+      }),
+    );
+  });
 });

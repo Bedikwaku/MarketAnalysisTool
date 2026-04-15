@@ -179,6 +179,20 @@ Pass criteria:
 - `tests/integration/test_validation_persistence.py`
 - `tests/integration/test_datasets_persistence.py`
 
+## Demo Mode MVP Validation Checks
+
+- Route access: `/demo` is reachable without login/auth prompts.
+- Empty start: chart area starts empty until user explicitly selects assets.
+- Multi-select overlay: selecting 2+ assets renders all selected series in one chart.
+- Control immediacy: changing field (`Open`/`Close`/`Volume`) updates chart without apply action.
+- Global range presets: switching `1M`, `3M`, `6M`, `1Y`, `3Y`, `5Y`, `ALL` updates all selected symbols.
+- Legend toggles: clicking a legend item hides/shows only that series.
+- Partial-data tolerance: when one symbol cannot serve requested field, UI still renders available series and shows warning.
+- Demo recency guard: stale series warnings surface when latest point lag exceeds 31 days.
+- Performance target checks in demo environment:
+  - initial load to interactive controls <= 20 seconds
+  - update after control or selection change <= 10 seconds
+
 ## Release Exit Criteria
 
 - 100% pass on critical-path suites (Data, Engine, Cost, Risk, Paper Bridge).

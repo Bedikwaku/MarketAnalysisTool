@@ -95,6 +95,15 @@ function buildClient(params?: {
       createDeployment: async () => ({}),
       getDrift: async () => ({}),
     },
+    demo: {
+      marketSeries: async () => ({
+        field: "close",
+        range: "1Y",
+        interval: "1d",
+        series: [],
+        warnings: [],
+      }),
+    },
   };
 
   return apiClient;

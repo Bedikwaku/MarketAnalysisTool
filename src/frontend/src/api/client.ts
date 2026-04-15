@@ -1,4 +1,12 @@
-import type { ApiEnvelope, RequestOptions, RunSummary } from "./types";
+import type {
+  ApiEnvelope,
+  DemoMarketField,
+  DemoMarketInterval,
+  DemoMarketRange,
+  DemoMarketSeriesResponse,
+  RequestOptions,
+  RunSummary,
+} from "./types";
 import { logDebug, logError, logInfo, logWarn } from "../logging";
 
 export class ApiClientError extends Error {
@@ -292,6 +300,29 @@ export function createApiClient(params?: {
         }),
       getDrift: (deploymentId: string) =>
         request(`/api/v1/paper/deployments/${deploymentId}/drift`),
+    },
+    demo: {
+      marketSeries: (params: {
+        symbols: string[];
+        field?: DemoMarketField;
+        range?: DemoMarketRange;
+        interval?: DemoMarketInterval;
+      }) => {
+        const query = new URLSearchParams();
+        query.set("symbols", params.symbols.join(","));
+        if (params.field) {
+          query.set("field", params.field);
+        }
+        if (params.range) {
+          query.set("range", params.range);
+        }
+        if (params.interval) {
+          query.set("interval", params.interval);
+        }
+        return request<DemoMarketSeriesResponse>(
+          `/api/v1/demo/market/series?${query.toString()}`,
+        );
+      },
     },
   };
 }
