@@ -1,6 +1,20 @@
 # Commit Task 023: Define Demo Market Data API Contract and Normalization
 
-Status: ToDo
+Status: Split into commit tasks
+
+## Decomposition
+
+This task has been split into single-commit tasks for execution in order:
+
+- 024-commit-task-add-demo-market-contract-schemas-and-query-validation.md
+- 025-commit-task-add-demo-market-provider-adapter-and-yahoo-implementation.md
+- 026-commit-task-add-demo-market-normalization-service-rules-n1-n3-n5.md
+- 027-commit-task-add-demo-market-aggregation-partial-success-and-cache.md
+- 028-commit-task-add-demo-market-series-endpoint-and-router-wiring.md
+- 029-commit-task-add-demo-market-service-and-api-tests.md
+- 030-commit-task-update-demo-market-api-and-model-docs.md
+
+Keep this file as the parent scope reference. Execute child tasks in numeric order.
 
 ## Goal
 
@@ -20,10 +34,12 @@ Task 022 defines UX scope and required symbols. This task removes integration am
 ### Endpoint
 
 - Method: `GET`
-- Path: `/api/v1/demo/market/series`
+- Path: `/api/v1/market/series`
 
 ### Query Parameters
 
+- `mode` (required): must be `demo`
+  - example: `mode=demo`
 - `symbols` (required): comma-separated list from allowed set
   - example: `symbols=SPY,BTC-USD,^TNX`
 - `field` (optional): one of `open|close|volume`
@@ -97,6 +113,11 @@ Use existing error envelope with these explicit codes where applicable:
 - `provider_unavailable`
 - `all_symbols_failed`
 
+Status semantics:
+
+- `400` for `invalid_symbol`, `invalid_field`, `invalid_range`, `invalid_interval`
+- `503` for `provider_unavailable`
+
 Example:
 
 ```json
@@ -152,7 +173,7 @@ Example:
 
 ## Frontend Consumption Contract
 
-- Frontend should call only `/api/v1/demo/market/series`.
+- Frontend should call only `/api/v1/market/series` with `mode=demo`.
 - Frontend should render all `series` with non-empty `points`.
 - Frontend should surface `warnings` non-blockingly in Demo Mode console.
 

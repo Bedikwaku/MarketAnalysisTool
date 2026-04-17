@@ -97,9 +97,9 @@ function buildClient(params?: {
     },
     demo: {
       marketSeries: async () => ({
-        field: "close",
-        range: "1Y",
-        interval: "1d",
+        field: "close" as const,
+        range: "1Y" as const,
+        interval: "1d" as const,
         series: [],
         warnings: [],
       }),
