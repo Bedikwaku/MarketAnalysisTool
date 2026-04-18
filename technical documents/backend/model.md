@@ -224,3 +224,29 @@ When adding a new backend model, update this file in the same change set with:
 - Custom validator behavior
 - Valid and invalid payload examples
 - Test references
+
+## In-Progress Model Contracts (Task 024)
+
+The following Pydantic contracts are implemented in `src/backend/app/schemas/demo_market.py` for upcoming market series endpoint wiring:
+
+- Enums
+  - `DemoMarketField`: `open`, `close`, `volume`
+  - `DemoMarketRange`: `1M`, `3M`, `6M`, `1Y`, `3Y`, `5Y`, `ALL`
+  - `DemoMarketInterval`: `1d`
+- Query model
+  - `DemoMarketSeriesQuery`
+  - Fields: `mode` (literal `demo`), `symbols`, `field` (default `close`), `range` (default `1Y`), `interval` (default `1d`)
+  - Symbols support comma-separated CSV parsing into ordered list
+- Response payload models
+  - `DemoMarketPoint`
+  - `DemoMarketSeriesMetadata`
+  - `DemoMarketSeriesItem`
+  - `DemoMarketWarning`
+  - `DemoMarketSeriesPayload`
+- Validation helper functions
+  - `parse_symbols_csv` with whitelist enforcement and structured `invalid_symbols` details
+  - `parse_field`, `parse_range`, `parse_interval` with explicit domain error-code mapping
+- Domain error code constants
+  - `invalid_symbol`, `invalid_field`, `invalid_range`, `invalid_interval`, `provider_unavailable`, `all_symbols_failed`
+
+Validation coverage for these contracts is implemented in `src/backend/tests/test_unit_demo_market_contract.py`.

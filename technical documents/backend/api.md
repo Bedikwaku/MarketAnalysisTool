@@ -243,6 +243,30 @@ curl -X GET http://localhost:8000/api/v1/health
 - `422` with error envelope for request validation failures.
 - `500` with error envelope for unhandled runtime failures.
 
+## In-Progress Contract Additions (Task 024)
+
+These contracts are implemented in schema and validation helpers and will be wired to a runtime route in Task 028.
+
+- Planned route target: `GET /api/v1/market/series`
+- Required mode query: `mode=demo`
+- Query contract values:
+  - `symbols` (required, comma-separated and whitelist-enforced)
+  - `field` (`open|close|volume`, default `close`)
+  - `range` (`1M|3M|6M|1Y|3Y|5Y|ALL`, default `1Y`)
+  - `interval` (`1d`, default `1d`)
+- Symbol whitelist:
+  - `GC=F`, `^TNX`, `SPY`, `BZ=F`, `CL=F`, `^FCHI`, `EURUSD=X`, `BTC-USD`
+- Contract error codes defined:
+  - `invalid_symbol`
+  - `invalid_field`
+  - `invalid_range`
+  - `invalid_interval`
+  - `provider_unavailable`
+  - `all_symbols_failed`
+- Query validation semantic targets:
+  - `400` for invalid symbol/field/range/interval contract values
+  - `503` for provider unavailability (service-layer mapping in later tasks)
+
 ## Test Coverage
 
 - `test_health.py`
