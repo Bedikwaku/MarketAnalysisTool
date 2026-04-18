@@ -269,6 +269,9 @@ These contracts are implemented in schema and validation helpers and will be wir
 - Provider layer status:
   - `DemoMarketProvider` interface and Yahoo-backed implementation are available for multi-symbol raw bar pulls.
   - Symbol-level upstream failures are captured per symbol without terminating the full provider fetch.
+- Normalization layer status:
+  - Daily point normalization, ISO date formatting, null/non-numeric filtering, lag-day computation, and stale warning generation primitives are implemented.
+  - Endpoint wiring and full response orchestration are implemented in later tasks.
 
 ## Test Coverage
 

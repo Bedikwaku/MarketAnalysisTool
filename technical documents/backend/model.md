@@ -278,3 +278,22 @@ Task 025 introduces provider-side raw market data contracts in `src/backend/app/
 
 Yahoo adapter implementation is provided in `src/backend/app/services/demo_market/provider_yahoo.py`.
 It maps symbol-level upstream failures into `provider_unavailable` failure entries while allowing remaining symbols to continue.
+
+## In-Progress Normalization Primitives (Task 026)
+
+Task 026 introduces deterministic normalization helpers in `src/backend/app/services/demo_market/normalize.py`:
+
+- `normalize_points_from_bars`
+  - sorts by source timestamp
+  - converts timestamps to ISO `YYYY-MM-DD`
+  - keeps one deterministic value per day (latest-in-day overwrite)
+  - drops rows with null or non-numeric values for selected field
+- `calculate_lag_days`
+  - computes calendar-day delta from latest point date to request date
+  - clamps negative deltas to `0`
+- `build_series_metadata`
+  - sets `point_count`, `lag_days`, and field metadata
+- `build_stale_data_warning`
+  - emits `stale_data` warning payload when `lag_days > 31`
+
+Normalization coverage is implemented in `src/backend/tests/test_unit_demo_market_normalize.py`.
