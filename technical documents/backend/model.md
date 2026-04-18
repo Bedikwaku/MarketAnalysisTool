@@ -297,3 +297,21 @@ Task 026 introduces deterministic normalization helpers in `src/backend/app/serv
   - emits `stale_data` warning payload when `lag_days > 31`
 
 Normalization coverage is implemented in `src/backend/tests/test_unit_demo_market_normalize.py`.
+
+## In-Progress Aggregation and Cache Layer (Task 027)
+
+Task 027 introduces orchestration and short-lived cache components:
+
+- `src/backend/app/services/demo_market/cache.py`
+  - `DemoMarketResponseCache` with TTL-based cache entries
+  - cache key tuple: `(symbols, field, range, interval)`
+  - returns deep copies of cached payloads to prevent caller mutation side effects
+- `src/backend/app/services/demo_market/service.py`
+  - `DemoMarketSeriesService.get_series(...)`
+  - preserves requested symbol order in output
+  - applies field fallback to `close` when requested field has no usable points
+  - emits `field_unavailable` warning when fallback is applied
+  - emits provider and stale-data warnings at symbol level
+  - raises `all_symbols_failed` when no symbols can be served
+
+Service and cache behavior coverage is implemented in `src/backend/tests/test_unit_demo_market_service.py`.

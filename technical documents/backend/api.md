@@ -272,6 +272,9 @@ These contracts are implemented in schema and validation helpers and will be wir
 - Normalization layer status:
   - Daily point normalization, ISO date formatting, null/non-numeric filtering, lag-day computation, and stale warning generation primitives are implemented.
   - Endpoint wiring and full response orchestration are implemented in later tasks.
+- Aggregation and cache status:
+  - Service orchestration now supports requested symbol order, partial-success warnings, and `all_symbols_failed` handling.
+  - A short-lived server-side cache is available keyed by `(symbols, field, range, interval)`.
 
 ## Test Coverage
 
