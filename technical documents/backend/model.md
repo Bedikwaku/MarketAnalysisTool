@@ -315,3 +315,5 @@ Task 027 introduces orchestration and short-lived cache components:
   - raises `all_symbols_failed` when no symbols can be served
 
 Service and cache behavior coverage is implemented in `src/backend/tests/test_unit_demo_market_service.py`.
+
+Task 028 wires these contracts through `src/backend/app/api/v1/market_series.py` without changing schema field definitions.

@@ -236,6 +236,22 @@ curl -X GET http://localhost:8000/api/v1/health
 - Response `404` error code `deployment_not_found` when missing.
 - Response `200`: success envelope with `deployment_id`, `drift_score`, `threshold`, `status`.
 
+### GET /api/v1/market/series
+
+- Returns normalized demo market series payload envelope.
+- Required query parameters:
+  - `mode` must be `demo`
+  - `symbols` comma-separated symbol list
+- Optional query parameters:
+  - `field`: `open|close|volume` (default `close`)
+  - `range`: `1M|3M|6M|1Y|3Y|5Y|ALL` (default `1Y`)
+  - `interval`: `1d` (default `1d`)
+- Success response `200`:
+  - envelope `data` includes `field`, `range`, `interval`, `series`, `warnings`
+- Error responses:
+  - `400` with `invalid_symbol`, `invalid_field`, `invalid_range`, `invalid_interval`
+  - `503` with `all_symbols_failed` when no symbol can be served
+
 ## Error Behavior (Framework Defaults)
 
 - `404 Not Found` for missing routes.
