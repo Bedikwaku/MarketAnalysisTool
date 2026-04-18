@@ -266,6 +266,9 @@ These contracts are implemented in schema and validation helpers and will be wir
 - Query validation semantic targets:
   - `400` for invalid symbol/field/range/interval contract values
   - `503` for provider unavailability (service-layer mapping in later tasks)
+- Provider layer status:
+  - `DemoMarketProvider` interface and Yahoo-backed implementation are available for multi-symbol raw bar pulls.
+  - Symbol-level upstream failures are captured per symbol without terminating the full provider fetch.
 
 ## Test Coverage
 

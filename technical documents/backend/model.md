@@ -250,3 +250,31 @@ The following Pydantic contracts are implemented in `src/backend/app/schemas/dem
   - `invalid_symbol`, `invalid_field`, `invalid_range`, `invalid_interval`, `provider_unavailable`, `all_symbols_failed`
 
 Validation coverage for these contracts is implemented in `src/backend/tests/test_unit_demo_market_contract.py`.
+
+## In-Progress Provider Abstractions (Task 025)
+
+Task 025 introduces provider-side raw market data contracts in `src/backend/app/services/demo_market/contracts.py`:
+
+- `DemoMarketRawBar`
+  - `timestamp` (epoch seconds)
+  - `open` (float or null)
+  - `close` (float or null)
+  - `volume` (float or null)
+- `DemoMarketProviderSeries`
+  - `symbol`
+  - `display_name`
+  - `currency`
+  - `provider`
+  - `bars` (`DemoMarketRawBar[]`)
+- `DemoMarketProviderFailure`
+  - `symbol`
+  - `code`
+  - `message`
+- `DemoMarketProviderResult`
+  - `series` (`DemoMarketProviderSeries[]`)
+  - `failures` (`DemoMarketProviderFailure[]`)
+- `DemoMarketProvider` protocol
+  - `fetch(symbols, data_range, interval)` for multi-symbol provider pulls.
+
+Yahoo adapter implementation is provided in `src/backend/app/services/demo_market/provider_yahoo.py`.
+It maps symbol-level upstream failures into `provider_unavailable` failure entries while allowing remaining symbols to continue.
