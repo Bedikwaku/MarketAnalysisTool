@@ -225,9 +225,9 @@ When adding a new backend model, update this file in the same change set with:
 - Valid and invalid payload examples
 - Test references
 
-## In-Progress Model Contracts (Task 024)
+## Demo Market Model Contracts (Implemented)
 
-The following Pydantic contracts are implemented in `src/backend/app/schemas/demo_market.py` for upcoming market series endpoint wiring:
+The following Pydantic contracts are implemented in `src/backend/app/schemas/demo_market.py` and are used by the live market-series endpoint:
 
 - Enums
   - `DemoMarketField`: `open`, `close`, `volume`
@@ -251,7 +251,7 @@ The following Pydantic contracts are implemented in `src/backend/app/schemas/dem
 
 Validation coverage for these contracts is implemented in `src/backend/tests/test_unit_demo_market_contract.py`.
 
-## In-Progress Provider Abstractions (Task 025)
+## Demo Market Provider Abstractions (Implemented)
 
 Task 025 introduces provider-side raw market data contracts in `src/backend/app/services/demo_market/contracts.py`:
 
@@ -279,7 +279,7 @@ Task 025 introduces provider-side raw market data contracts in `src/backend/app/
 Yahoo adapter implementation is provided in `src/backend/app/services/demo_market/provider_yahoo.py`.
 It maps symbol-level upstream failures into `provider_unavailable` failure entries while allowing remaining symbols to continue.
 
-## In-Progress Normalization Primitives (Task 026)
+## Demo Market Normalization Primitives (Implemented)
 
 Task 026 introduces deterministic normalization helpers in `src/backend/app/services/demo_market/normalize.py`:
 
@@ -298,7 +298,7 @@ Task 026 introduces deterministic normalization helpers in `src/backend/app/serv
 
 Normalization coverage is implemented in `src/backend/tests/test_unit_demo_market_normalize.py`.
 
-## In-Progress Aggregation and Cache Layer (Task 027)
+## Demo Market Aggregation and Cache Layer (Implemented)
 
 Task 027 introduces orchestration and short-lived cache components:
 
@@ -316,4 +316,10 @@ Task 027 introduces orchestration and short-lived cache components:
 
 Service and cache behavior coverage is implemented in `src/backend/tests/test_unit_demo_market_service.py`.
 
-Task 028 wires these contracts through `src/backend/app/api/v1/market_series.py` without changing schema field definitions.
+API wiring for these contracts is implemented in `src/backend/app/api/v1/market_series.py`.
+
+Partial success semantics are represented as:
+
+- one or more `series` entries returned in request-symbol order
+- symbol-level warnings emitted for fallback, stale data, and provider failures
+- `metadata.partial=true` for entries that required field fallback

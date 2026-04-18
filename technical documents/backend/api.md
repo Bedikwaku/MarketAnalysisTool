@@ -259,11 +259,9 @@ curl -X GET http://localhost:8000/api/v1/health
 - `422` with error envelope for request validation failures.
 - `500` with error envelope for unhandled runtime failures.
 
-## In-Progress Contract Additions (Task 024)
+## Demo Market Contract (Implemented)
 
-These contracts are implemented in schema and validation helpers and will be wired to a runtime route in Task 028.
-
-- Planned route target: `GET /api/v1/market/series`
+- Route: `GET /api/v1/market/series`
 - Required mode query: `mode=demo`
 - Query contract values:
   - `symbols` (required, comma-separated and whitelist-enforced)
@@ -272,25 +270,55 @@ These contracts are implemented in schema and validation helpers and will be wir
   - `interval` (`1d`, default `1d`)
 - Symbol whitelist:
   - `GC=F`, `^TNX`, `SPY`, `BZ=F`, `CL=F`, `^FCHI`, `EURUSD=X`, `BTC-USD`
-- Contract error codes defined:
-  - `invalid_symbol`
-  - `invalid_field`
-  - `invalid_range`
-  - `invalid_interval`
-  - `provider_unavailable`
-  - `all_symbols_failed`
-- Query validation semantic targets:
-  - `400` for invalid symbol/field/range/interval contract values
-  - `503` for provider unavailability (service-layer mapping in later tasks)
-- Provider layer status:
-  - `DemoMarketProvider` interface and Yahoo-backed implementation are available for multi-symbol raw bar pulls.
-  - Symbol-level upstream failures are captured per symbol without terminating the full provider fetch.
-- Normalization layer status:
-  - Daily point normalization, ISO date formatting, null/non-numeric filtering, lag-day computation, and stale warning generation primitives are implemented.
-  - Endpoint wiring and full response orchestration are implemented in later tasks.
-- Aggregation and cache status:
-  - Service orchestration now supports requested symbol order, partial-success warnings, and `all_symbols_failed` handling.
-  - A short-lived server-side cache is available keyed by `(symbols, field, range, interval)`.
+- Response `data` shape:
+  - `field`, `range`, `interval`
+  - `series[]` with `symbol`, `display_name`, `currency`, `provider`, `points[]`, `metadata`
+  - `warnings[]` with `symbol`, `code`, `message`
+- Series metadata fields:
+  - `requested_field`, `served_field`, `point_count`, `lag_days`, `partial`
+- Partial-success semantics:
+  - If at least one symbol succeeds, returns `200` with `series` plus `warnings`.
+  - If no symbols can be served, returns `503` with `all_symbols_failed`.
+- Contract error codes:
+  - `invalid_symbol`, `invalid_field`, `invalid_range`, `invalid_interval`, `provider_unavailable`, `all_symbols_failed`
+
+Example partial-success payload fragment:
+
+```json
+{
+  "data": {
+    "field": "open",
+    "range": "1M",
+    "interval": "1d",
+    "series": [
+      {
+        "symbol": "SPY",
+        "metadata": {
+          "requested_field": "open",
+          "served_field": "close",
+          "point_count": 20,
+          "lag_days": 2,
+          "partial": true
+        }
+      }
+    ],
+    "warnings": [
+      {
+        "symbol": "GC=F",
+        "code": "provider_unavailable",
+        "message": "Yahoo timeout"
+      },
+      {
+        "symbol": "SPY",
+        "code": "field_unavailable",
+        "message": "Requested field open unavailable; served close instead."
+      }
+    ]
+  },
+  "meta": { "request_id": "..." },
+  "error": null
+}
+```
 
 ## Test Coverage
 
@@ -305,7 +333,13 @@ These contracts are implemented in schema and validation helpers and will be wir
 - `test_validation_api.py`
 - `test_paper_api.py`
 - `test_cors.py`
+- `test_market_series_api.py`
+- `test_unit_demo_market_contract.py`
+- `test_unit_demo_market_provider.py`
+- `test_unit_demo_market_normalize.py`
+- `test_unit_demo_market_service.py`
 - `tests/integration/test_api_smoke.py`
+- `tests/integration/test_demo_market_contract_snapshot.py`
 
 ## Future Endpoint Additions
 
