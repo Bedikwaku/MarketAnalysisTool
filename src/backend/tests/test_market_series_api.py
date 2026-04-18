@@ -8,6 +8,7 @@ from app.schemas.demo_market import (
     DemoMarketSeriesItem,
     DemoMarketSeriesMetadata,
     DemoMarketSeriesPayload,
+    DemoMarketWarning,
 )
 
 
@@ -91,6 +92,42 @@ def test_market_series_rejects_invalid_range(client) -> None:
 
     assert response.status_code == 400
     assert response.json()["error"]["code"] == "invalid_range"
+
+
+def test_market_series_rejects_invalid_field(client) -> None:
+    response = client.get("/api/v1/market/series?mode=demo&symbols=SPY&field=adj_close")
+
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "invalid_field"
+
+
+def test_market_series_rejects_invalid_interval(client) -> None:
+    response = client.get("/api/v1/market/series?mode=demo&symbols=SPY&interval=1h")
+
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "invalid_interval"
+
+
+def test_market_series_returns_partial_success_with_warnings(client, monkeypatch) -> None:
+    payload = _sample_payload()
+    payload.warnings = [
+        DemoMarketWarning(
+            symbol="GC=F",
+            code="provider_unavailable",
+            message="Yahoo timeout",
+        )
+    ]
+    monkeypatch.setattr(
+        "app.api.v1.market_series._build_demo_market_service",
+        lambda: _ServiceStub(payload=DemoMarketSeriesPayload.model_validate(payload.model_dump())),
+    )
+
+    response = client.get("/api/v1/market/series?mode=demo&symbols=GC=F,SPY")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["error"] is None
+    assert body["data"]["warnings"][0]["code"] == "provider_unavailable"
 
 
 def test_market_series_propagates_all_symbols_failed(client, monkeypatch) -> None:
