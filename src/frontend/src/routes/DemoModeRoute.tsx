@@ -225,7 +225,7 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
   }
 
   return (
-    <section className="panel demo-panel">
+    <section id="demo-market-panel" className="panel demo-panel">
       <h2>Demo Mode</h2>
       <p className="muted">
         Quick multi-asset charting for daily historical data. Choose one or more
@@ -233,13 +233,23 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
         updates.
       </p>
 
-      <div className="demo-layout">
-        <aside className="demo-console" aria-label="Demo mode controls">
+      <div id="demo-market-layout" className="demo-layout">
+        <aside
+          id="demo-market-controls"
+          className="demo-console"
+          aria-label="Demo mode controls"
+        >
           <h3>Assets</h3>
-          <div className="asset-list" role="group" aria-label="Asset selector">
+          <div
+            id="demo-market-symbols-input"
+            className="asset-list"
+            role="group"
+            aria-label="Asset selector"
+          >
             {ASSETS.map((asset) => (
               <label className="asset-item" key={asset.symbol}>
                 <input
+                  id={`demo-market-symbol-${asset.symbol.replace(/[^a-zA-Z0-9_-]/g, "-")}`}
                   type="checkbox"
                   checked={selectedSet.has(asset.symbol)}
                   onChange={() => toggleSymbol(asset.symbol)}
@@ -251,9 +261,15 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
           </div>
 
           <h3>Field</h3>
-          <div className="chip-group" role="group" aria-label="Field selector">
+          <div
+            id="demo-market-field-select"
+            className="chip-group"
+            role="group"
+            aria-label="Field selector"
+          >
             {FIELDS.map((item) => (
               <button
+                id={`demo-market-field-${item}`}
                 key={item}
                 type="button"
                 className={`chip${field === item ? " active" : ""}`}
@@ -265,9 +281,15 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
           </div>
 
           <h3>Range</h3>
-          <div className="chip-group" role="group" aria-label="Range selector">
+          <div
+            id="demo-market-range-select"
+            className="chip-group"
+            role="group"
+            aria-label="Range selector"
+          >
             {RANGE_PRESETS.map((preset) => (
               <button
+                id={`demo-market-range-${preset}`}
                 key={preset}
                 type="button"
                 className={`chip${range === preset ? " active" : ""}`}
@@ -278,13 +300,23 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
             ))}
           </div>
 
+          <div
+            id="demo-market-interval-select"
+            className="muted"
+            aria-live="polite"
+          >
+            Interval: 1d
+          </div>
+
           <h3>Chart Type</h3>
           <div
+            id="demo-market-chart-type-select"
             className="chip-group"
             role="group"
             aria-label="Chart type selector"
           >
             <button
+              id="demo-market-chart-type-line"
               type="button"
               className={`chip${chartType === "line" ? " active" : ""}`}
               onClick={() => setChartType("line")}
@@ -292,6 +324,7 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
               Line
             </button>
             <button
+              id="demo-market-chart-type-bar"
               type="button"
               className={`chip${chartType === "bar" ? " active" : ""}`}
               onClick={() => setChartType("bar")}
@@ -301,9 +334,16 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
           </div>
         </aside>
 
-        <div className="demo-chart-area">
-          <div className="demo-status-row" role="status" aria-live="polite">
-            {loading ? <span>Loading chart data...</span> : null}
+        <div id="demo-market-chart-area" className="demo-chart-area">
+          <div
+            id="demo-market-loading-state"
+            className="demo-status-row"
+            role="status"
+            aria-live="polite"
+          >
+            {loading ? (
+              <span id="demo-market-loading-text">Loading chart data...</span>
+            ) : null}
             {!loading && selectedSymbols.length === 0 ? (
               <span>Select assets to start plotting.</span>
             ) : null}
@@ -316,10 +356,12 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
           </div>
 
           {errorMessage ? (
-            <div className="error-box">{errorMessage}</div>
+            <div id="demo-market-error-state" className="error-box">
+              {errorMessage}
+            </div>
           ) : null}
 
-          <div className="chart-frame">
+          <div id="demo-market-chart" className="chart-frame">
             <svg
               viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
               role="img"
@@ -420,11 +462,17 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
             </svg>
           </div>
 
-          <div className="legend" role="group" aria-label="Series legend">
+          <div
+            id="demo-market-legend"
+            className="legend"
+            role="group"
+            aria-label="Series legend"
+          >
             {series.map((item, index) => {
               const hidden = hiddenSymbols.has(item.symbol);
               return (
                 <button
+                  id={`demo-market-legend-item-${item.symbol.replace(/[^a-zA-Z0-9_-]/g, "-")}`}
                   key={item.symbol}
                   type="button"
                   className={`legend-item${hidden ? " hidden" : ""}`}
@@ -442,11 +490,18 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
           </div>
 
           {warnings.length ? (
-            <section className="warning-box" aria-label="Data warnings">
+            <section
+              id="demo-market-warnings"
+              className="warning-box"
+              aria-label="Data warnings"
+            >
               <h3>Data Notices</h3>
               <ul>
                 {warnings.map((warning, index) => (
-                  <li key={`${warning.symbol}-${warning.code}-${index}`}>
+                  <li
+                    id={`demo-market-warning-${index}`}
+                    key={`${warning.symbol}-${warning.code}-${index}`}
+                  >
                     <strong>{warning.symbol}</strong>: {warning.message}
                   </li>
                 ))}
