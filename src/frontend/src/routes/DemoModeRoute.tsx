@@ -194,6 +194,7 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
     () => new Set(selectedSymbols),
     [selectedSymbols],
   );
+  const showChart = !errorMessage && series.length > 0;
   const showStatusRow =
     loading ||
     selectedSymbols.length === 0 ||
@@ -368,106 +369,108 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
             </div>
           ) : null}
 
-          <div id="demo-market-chart" className="chart-frame">
-            <svg
-              viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-              role="img"
-              aria-label="Demo market chart"
-            >
-              <rect
-                x={PADDING.left}
-                y={PADDING.top}
-                width={SVG_WIDTH - PADDING.left - PADDING.right}
-                height={SVG_HEIGHT - PADDING.top - PADDING.bottom}
-                fill="rgba(255,255,255,0.65)"
-                stroke="rgba(19,32,49,0.2)"
-              />
+          {showChart ? (
+            <div id="demo-market-chart" className="chart-frame">
+              <svg
+                viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
+                role="img"
+                aria-label="Demo market chart"
+              >
+                <rect
+                  x={PADDING.left}
+                  y={PADDING.top}
+                  width={SVG_WIDTH - PADDING.left - PADDING.right}
+                  height={SVG_HEIGHT - PADDING.top - PADDING.bottom}
+                  fill="rgba(255,255,255,0.65)"
+                  stroke="rgba(19,32,49,0.2)"
+                />
 
-              {chartData.yTicks.map((tick) => (
-                <g key={tick.value}>
-                  <line
-                    x1={PADDING.left}
-                    x2={SVG_WIDTH - PADDING.right}
-                    y1={tick.y}
-                    y2={tick.y}
-                    stroke="rgba(19,32,49,0.12)"
-                    strokeDasharray="4 4"
-                  />
+                {chartData.yTicks.map((tick) => (
+                  <g key={tick.value}>
+                    <line
+                      x1={PADDING.left}
+                      x2={SVG_WIDTH - PADDING.right}
+                      y1={tick.y}
+                      y2={tick.y}
+                      stroke="rgba(19,32,49,0.12)"
+                      strokeDasharray="4 4"
+                    />
+                    <text
+                      x={PADDING.left - 8}
+                      y={tick.y + 4}
+                      textAnchor="end"
+                      className="axis-label"
+                    >
+                      {tick.label}
+                    </text>
+                  </g>
+                ))}
+
+                {chartData.dates.length ? (
                   <text
-                    x={PADDING.left - 8}
-                    y={tick.y + 4}
+                    x={PADDING.left}
+                    y={SVG_HEIGHT - 12}
+                    className="axis-label"
+                  >
+                    {chartData.dates[0]}
+                  </text>
+                ) : null}
+                {chartData.dates.length ? (
+                  <text
+                    x={SVG_WIDTH - PADDING.right}
+                    y={SVG_HEIGHT - 12}
                     textAnchor="end"
                     className="axis-label"
                   >
-                    {tick.label}
+                    {chartData.dates[chartData.dates.length - 1]}
                   </text>
-                </g>
-              ))}
+                ) : null}
 
-              {chartData.dates.length ? (
-                <text
-                  x={PADDING.left}
-                  y={SVG_HEIGHT - 12}
-                  className="axis-label"
-                >
-                  {chartData.dates[0]}
-                </text>
-              ) : null}
-              {chartData.dates.length ? (
-                <text
-                  x={SVG_WIDTH - PADDING.right}
-                  y={SVG_HEIGHT - 12}
-                  textAnchor="end"
-                  className="axis-label"
-                >
-                  {chartData.dates[chartData.dates.length - 1]}
-                </text>
-              ) : null}
-
-              {chartType === "line"
-                ? chartData.perSeries.map((item) => {
-                    if (item.points.length < 2) {
-                      return null;
-                    }
-                    return (
-                      <polyline
-                        key={item.symbol}
-                        fill="none"
-                        stroke={item.color}
-                        strokeWidth="2"
-                        points={item.points
-                          .map((point) => `${point.x},${point.y}`)
-                          .join(" ")}
-                      />
-                    );
-                  })
-                : chartData.perSeries.map((item, seriesIndex) => {
-                    if (!item.points.length) {
-                      return null;
-                    }
-                    const visibleCount = Math.max(
-                      chartData.perSeries.length,
-                      1,
-                    );
-                    return item.points.map((point, pointIndex) => {
-                      const barWidth = 10 / visibleCount;
-                      const x = point.x - 5 + seriesIndex * barWidth;
-                      const yBase = SVG_HEIGHT - PADDING.bottom;
+                {chartType === "line"
+                  ? chartData.perSeries.map((item) => {
+                      if (item.points.length < 2) {
+                        return null;
+                      }
                       return (
-                        <rect
-                          key={`${item.symbol}-${pointIndex}`}
-                          x={x}
-                          width={barWidth}
-                          y={Math.min(point.y, yBase)}
-                          height={Math.max(yBase - point.y, 1)}
-                          fill={item.color}
-                          opacity="0.8"
+                        <polyline
+                          key={item.symbol}
+                          fill="none"
+                          stroke={item.color}
+                          strokeWidth="2"
+                          points={item.points
+                            .map((point) => `${point.x},${point.y}`)
+                            .join(" ")}
                         />
                       );
-                    });
-                  })}
-            </svg>
-          </div>
+                    })
+                  : chartData.perSeries.map((item, seriesIndex) => {
+                      if (!item.points.length) {
+                        return null;
+                      }
+                      const visibleCount = Math.max(
+                        chartData.perSeries.length,
+                        1,
+                      );
+                      return item.points.map((point, pointIndex) => {
+                        const barWidth = 10 / visibleCount;
+                        const x = point.x - 5 + seriesIndex * barWidth;
+                        const yBase = SVG_HEIGHT - PADDING.bottom;
+                        return (
+                          <rect
+                            key={`${item.symbol}-${pointIndex}`}
+                            x={x}
+                            width={barWidth}
+                            y={Math.min(point.y, yBase)}
+                            height={Math.max(yBase - point.y, 1)}
+                            fill={item.color}
+                            opacity="0.8"
+                          />
+                        );
+                      });
+                    })}
+              </svg>
+            </div>
+          ) : null}
 
           <div
             id="demo-market-legend"

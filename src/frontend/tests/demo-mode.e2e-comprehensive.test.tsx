@@ -188,7 +188,7 @@ describe("demo mode browser-driver e2e", () => {
           document.getElementById("demo-market-legend-item-SPY"),
         ).toBeInTheDocument();
         expect(
-          document.getElementById("demo-market-legend-item-GC=F"),
+          document.getElementById("demo-market-legend-item-GC-F"),
         ).toBeInTheDocument();
       });
     });

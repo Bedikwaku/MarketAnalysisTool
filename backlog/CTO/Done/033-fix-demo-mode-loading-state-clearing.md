@@ -1,6 +1,6 @@
 # Commit Task 033: Fix Demo Mode Loading State Clearing
 
-Status: ToDo
+Status: Done
 
 ## Goal
 

@@ -138,7 +138,7 @@ describe("api client envelope parsing", () => {
     });
 
     expect(fetchImpl).toHaveBeenCalledWith(
-      "http://localhost:8000/api/v1/demo/market/series?symbols=SPY%2CBTC-USD&field=close&range=3M&interval=1d",
+      "http://localhost:8000/api/v1/market/series?mode=demo&symbols=SPY%2CBTC-USD&field=close&range=3M&interval=1d",
       expect.objectContaining({
         method: "GET",
       }),

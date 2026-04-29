@@ -1,6 +1,6 @@
 # Commit Task 032: Fix Demo Market Yahoo All-Symbols Failure Recovery
 
-Status: ToDo
+Status: Done
 
 ## Goal
 

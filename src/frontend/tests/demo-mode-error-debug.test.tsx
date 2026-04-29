@@ -50,10 +50,9 @@ describe("Demo Mode - Error State Rendering Debug", () => {
       { timeout: 2000 },
     );
 
-    // Verify chart is not rendered
+    // Verify chart is hidden in error state
     const chart = document.getElementById("demo-market-chart");
-    // Chart always exists, but it should be empty (no data)
-    expect(chart).toBeInTheDocument();
+    expect(chart).not.toBeInTheDocument();
   });
 
   it("should display loading state during request", async () => {

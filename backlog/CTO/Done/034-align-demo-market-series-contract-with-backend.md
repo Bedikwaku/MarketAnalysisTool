@@ -1,6 +1,6 @@
 # Commit Task 034: Align Demo Market Series Contract With Backend
 
-Status: ToDo
+Status: Done
 
 ## Goal
 
