@@ -309,6 +309,7 @@ export function createApiClient(params?: {
         interval?: DemoMarketInterval;
       }) => {
         const query = new URLSearchParams();
+        query.set("mode", "demo");
         query.set("symbols", params.symbols.join(","));
         if (params.field) {
           query.set("field", params.field);
@@ -320,7 +321,7 @@ export function createApiClient(params?: {
           query.set("interval", params.interval);
         }
         return request<DemoMarketSeriesResponse>(
-          `/api/v1/demo/market/series?${query.toString()}`,
+          `/api/v1/market/series?${query.toString()}`,
         );
       },
     },

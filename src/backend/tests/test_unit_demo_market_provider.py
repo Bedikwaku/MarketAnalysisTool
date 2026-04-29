@@ -1,5 +1,7 @@
 import json
 from typing import Any
+from urllib.error import URLError
+from urllib.request import Request
 
 from app.schemas.demo_market import DemoMarketInterval, DemoMarketRange
 from app.services import demo_market
@@ -79,6 +81,30 @@ def test_yahoo_fetch_returns_series_payload(monkeypatch) -> None:
     assert series.bars[1].volume is None
 
 
+def test_yahoo_fetch_sends_user_agent_header(monkeypatch) -> None:
+    captured_request = {"request": None}
+
+    def fake_urlopen(request, timeout=None):
+        captured_request["request"] = request
+        assert timeout == 1.0
+        return _FakeResponse(_success_chart_payload())
+
+    monkeypatch.setattr("app.services.demo_market.provider_yahoo.urlopen", fake_urlopen)
+    provider = YahooDemoMarketProvider(timeout_seconds=1.0)
+
+    result = provider.fetch(
+        symbols=["SPY"],
+        data_range=DemoMarketRange.ONE_MONTH,
+        interval=DemoMarketInterval.ONE_DAY,
+    )
+
+    assert len(result.series) == 1
+    request = captured_request["request"]
+    assert isinstance(request, Request)
+    assert request.get_header("User-agent") is not None
+    assert "MarketAnalysisTool" in request.get_header("User-agent")
+
+
 def test_yahoo_fetch_maps_symbol_failure_and_continues(monkeypatch) -> None:
     provider = YahooDemoMarketProvider()
 
@@ -125,6 +151,30 @@ def test_yahoo_load_payload_raises_for_network_failure(monkeypatch) -> None:
         assert False, "expected RuntimeError"
     except RuntimeError as exc:
         assert str(exc) == "Yahoo request failed for symbol SPY."
+
+
+def test_yahoo_load_payload_retries_transient_failures(monkeypatch) -> None:
+    attempts = {"count": 0}
+
+    def raise_transient_error(*_args, **_kwargs):
+        attempts["count"] += 1
+        if attempts["count"] < 3:
+            raise URLError("temporary failure")
+        return _FakeResponse(_success_chart_payload())
+
+    monkeypatch.setattr("app.services.demo_market.provider_yahoo.urlopen", raise_transient_error)
+    monkeypatch.setattr("app.services.demo_market.provider_yahoo.sleep", lambda *_args, **_kwargs: None)
+    provider = YahooDemoMarketProvider(timeout_seconds=1.0)
+
+    result = provider.fetch(
+        symbols=["SPY"],
+        data_range=DemoMarketRange.ONE_MONTH,
+        interval=DemoMarketInterval.ONE_DAY,
+    )
+
+    assert attempts["count"] == 3
+    assert len(result.series) == 1
+    assert result.failures == []
 
 
 def test_yahoo_load_payload_raises_for_invalid_json(monkeypatch) -> None:

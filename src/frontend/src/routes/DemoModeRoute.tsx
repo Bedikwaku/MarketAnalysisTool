@@ -194,6 +194,11 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
     () => new Set(selectedSymbols),
     [selectedSymbols],
   );
+  const showStatusRow =
+    loading ||
+    selectedSymbols.length === 0 ||
+    Boolean(errorMessage) ||
+    (selectedSymbols.length > 0 && !series.length);
 
   function toggleSymbol(symbol: string) {
     setSelectedSymbols((current) => {
@@ -335,25 +340,27 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
         </aside>
 
         <div id="demo-market-chart-area" className="demo-chart-area">
-          <div
-            id="demo-market-loading-state"
-            className="demo-status-row"
-            role="status"
-            aria-live="polite"
-          >
-            {loading ? (
-              <span id="demo-market-loading-text">Loading chart data...</span>
-            ) : null}
-            {!loading && selectedSymbols.length === 0 ? (
-              <span>Select assets to start plotting.</span>
-            ) : null}
-            {!loading &&
-            !errorMessage &&
-            selectedSymbols.length > 0 &&
-            !series.length ? (
-              <span>No series available for selected controls.</span>
-            ) : null}
-          </div>
+          {showStatusRow ? (
+            <div
+              id="demo-market-loading-state"
+              className="demo-status-row"
+              role="status"
+              aria-live="polite"
+            >
+              {loading ? (
+                <span id="demo-market-loading-text">Loading chart data...</span>
+              ) : null}
+              {!loading && selectedSymbols.length === 0 ? (
+                <span>Select assets to start plotting.</span>
+              ) : null}
+              {!loading &&
+              !errorMessage &&
+              selectedSymbols.length > 0 &&
+              !series.length ? (
+                <span>No series available for selected controls.</span>
+              ) : null}
+            </div>
+          ) : null}
 
           {errorMessage ? (
             <div id="demo-market-error-state" className="error-box">

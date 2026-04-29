@@ -248,6 +248,9 @@ curl -X GET http://localhost:8000/api/v1/health
   - `interval`: `1d` (default `1d`)
 - Success response `200`:
   - envelope `data` includes `field`, `range`, `interval`, `series`, `warnings`
+- Runtime behavior:
+  - The demo market provider retries transient Yahoo transport failures before surfacing a provider error.
+  - Missing required query parameters still follow framework validation and may return `422`.
 - Error responses:
   - `400` with `invalid_symbol`, `invalid_field`, `invalid_range`, `invalid_interval`
   - `503` with `all_symbols_failed` when no symbol can be served

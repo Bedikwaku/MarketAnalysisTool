@@ -1,6 +1,9 @@
 import json
+import logging
+from time import sleep
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote_plus
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from app.schemas.demo_market import (
     DEMO_MARKET_ERROR_PROVIDER_UNAVAILABLE,
@@ -25,11 +28,19 @@ _PERIOD_BY_RANGE: dict[DemoMarketRange, str] = {
     DemoMarketRange.ALL: "max",
 }
 
+_RETRYABLE_HTTP_STATUS_CODES = {429, 500, 502, 503, 504}
+_USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 MarketAnalysisTool/0.1"
+)
+
+logger = logging.getLogger(__name__)
+
 
 class YahooDemoMarketProvider(DemoMarketProvider):
     provider_name = "yahoo"
 
-    def __init__(self, *, timeout_seconds: float = 8.0) -> None:
+    def __init__(self, *, timeout_seconds: float = 12.0) -> None:
         self.timeout_seconds = timeout_seconds
 
     def fetch(
@@ -74,17 +85,46 @@ class YahooDemoMarketProvider(DemoMarketProvider):
         data_range: DemoMarketRange,
         interval: DemoMarketInterval,
     ) -> dict:
-        url = self._build_url(symbol=symbol, data_range=data_range, interval=interval)
-        try:
-            with urlopen(url, timeout=self.timeout_seconds) as response:
-                body = response.read().decode("utf-8")
-        except Exception as exc:
-            raise RuntimeError(f"Yahoo request failed for symbol {symbol}.") from exc
+        attempt = 1
+        last_error: Exception | None = None
 
-        try:
-            data = json.loads(body)
-        except json.JSONDecodeError as exc:
-            raise RuntimeError(f"Yahoo response was invalid JSON for symbol {symbol}.") from exc
+        while attempt <= 3:
+            try:
+                return self._load_payload_once(
+                    symbol=symbol,
+                    data_range=data_range,
+                    interval=interval,
+                )
+            except json.JSONDecodeError as exc:
+                raise RuntimeError(f"Yahoo response was invalid JSON for symbol {symbol}.") from exc
+            except RuntimeError:
+                raise
+            except (HTTPError, URLError, TimeoutError) as exc:
+                last_error = exc
+                if attempt == 3 or not self._is_retryable_transport_error(exc):
+                    break
+                sleep(0.2 * attempt)
+                attempt += 1
+                continue
+            except Exception as exc:
+                raise RuntimeError(f"Yahoo request failed for symbol {symbol}.") from exc
+
+        raise RuntimeError(f"Yahoo request failed for symbol {symbol}.") from last_error
+
+    def _load_payload_once(
+        self,
+        *,
+        symbol: str,
+        data_range: DemoMarketRange,
+        interval: DemoMarketInterval,
+    ) -> dict:
+        url = self._build_url(symbol=symbol, data_range=data_range, interval=interval)
+        request = Request(url, headers={"User-Agent": _USER_AGENT})
+        logger.debug("Fetching Yahoo market data symbol=%s url=%s", symbol, url)
+        with urlopen(request, timeout=self.timeout_seconds) as response:
+            body = response.read().decode("utf-8")
+
+        data = json.loads(body)
 
         chart = data.get("chart") or {}
         chart_error = chart.get("error")
@@ -97,6 +137,12 @@ class YahooDemoMarketProvider(DemoMarketProvider):
             raise RuntimeError(f"Yahoo provider returned no results for symbol {symbol}.")
 
         return results[0]
+
+    @staticmethod
+    def _is_retryable_transport_error(error: Exception) -> bool:
+        if isinstance(error, HTTPError):
+            return error.code in _RETRYABLE_HTTP_STATUS_CODES
+        return isinstance(error, (URLError, TimeoutError))
 
     def _to_series(self, *, symbol: str, payload: dict) -> DemoMarketProviderSeries:
         meta = payload.get("meta") or {}
