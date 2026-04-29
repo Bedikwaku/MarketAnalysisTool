@@ -1,6 +1,6 @@
 # QA Task 003: Provider Degradation and Cache Behavior Validation
 
-Status: ToDo
+Status: Done
 
 ## Goal
 

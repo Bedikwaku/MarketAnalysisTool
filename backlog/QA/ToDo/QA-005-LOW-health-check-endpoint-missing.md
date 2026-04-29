@@ -31,6 +31,7 @@ No GET /health endpoint defined in the FastAPI router.
 - Add simple health check endpoint to backend
 - Should return 200 OK with minimal payload
 - Used by frontend to verify backend is alive
+- Add integration tests that call `/health` and verify the frontend startup check can rely on it
 
 ## Proposed Implementation
 
@@ -48,6 +49,7 @@ async def health_check():
 - [ ] Response body contains status indicator
 - [ ] Endpoint requires no authentication
 - [ ] Backend tests verify health check works
+- [ ] Integration test verifies `/health` returns 200 from the running app
 
 ## Related Issues
 

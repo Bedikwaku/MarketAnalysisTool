@@ -63,6 +63,8 @@ Pages to test:
 - [ ] Empty states are shown when no data is returned
 - [ ] Error messages are user-friendly and actionable
 - [ ] Tests can mock network failures and API errors deterministically
+- [ ] Integration tests cover live backend responses while the backend is running
+- [ ] Integration tests cover backend-unreachable behavior for each page
 
 ## Related Components
 
@@ -75,8 +77,9 @@ Pages to test:
 ## Test Plan
 
 1. **Unit**: Mock API errors in each route test
-2. **Integration**: Start backend, start frontend dev server, manually test each page
-3. **E2E**: Run browser-driver tests with network mocking
+2. **Integration**: Start backend, start frontend dev server, and exercise each page against live API responses
+3. **Integration**: Verify backend-running success paths and backend-unreachable failure paths for `/runs`, `/demo`, `/comparison`, and `/tearsheet`
+4. **E2E**: Run browser-driver tests with network mocking
 
 ## Recommendation
 

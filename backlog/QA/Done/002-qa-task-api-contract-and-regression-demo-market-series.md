@@ -1,6 +1,6 @@
 # QA Task 002: API Contract and Regression Validation for Demo Market Series
 
-Status: ToDo
+Status: Done
 
 ## Goal
 

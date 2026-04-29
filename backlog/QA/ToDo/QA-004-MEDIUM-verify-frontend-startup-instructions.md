@@ -22,6 +22,7 @@ Users may not know:
 - Update [README.md](c:\Career\MarketAnalysisTool\README.md) with clear startup instructions
 - Verify frontend correctly points to backend at http://localhost:8000
 - Document expected behavior when backend/frontend is missing
+- Add integration tests that exercise the frontend with the backend running and confirm the expected page-level network behavior
 
 ## Current Startup Process
 
@@ -48,6 +49,8 @@ npm run dev
 - [ ] Backend must start before frontend
 - [ ] User is told which errors to expect if backend/frontend is missing
 - [ ] CORS configuration is documented (backend allows localhost:*)
+- [ ] Integration test coverage verifies the app behavior when both servers are up
+- [ ] Integration test coverage verifies the network_error state when the backend is down
 
 ## Related Files
 
