@@ -47,6 +47,18 @@ def create_app() -> FastAPI:
 
 	application.include_router(api_v1_router, prefix=settings.api_v1_prefix)
 
+	# Health check endpoint for frontend and deployment probes
+	@application.get("/health", tags=["health"], include_in_schema=False)
+	async def health_check() -> dict[str, str]:
+		"""
+		Health check endpoint.
+		
+		Returns 200 OK with status indicator.
+		No authentication required.
+		Used by frontend to verify backend availability.
+		"""
+		return {"status": "ok"}
+
 	@application.on_event("startup")
 	def on_startup() -> None:
 		Base.metadata.create_all(bind=engine)
