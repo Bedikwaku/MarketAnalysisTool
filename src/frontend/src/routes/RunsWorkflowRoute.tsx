@@ -3,6 +3,9 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { ApiClient, ApiClientError } from "../api/client";
 import type { RunSummary } from "../api/types";
 import { AsyncState } from "../components/AsyncState";
+import { ProjectCreateModal } from "../components/ProjectCreateModal";
+import { StrategyCreateModal } from "../components/StrategyCreateModal";
+import { validateSeed, validateDatasetVersion } from "../utils/validation";
 
 type RunsWorkflowRouteProps = {
   apiClient: ApiClient;
@@ -37,6 +40,9 @@ export function RunsWorkflowRoute({ apiClient }: RunsWorkflowRouteProps) {
 
   const [formError, setFormError] = useState("");
   const [apiError, setApiError] = useState("");
+
+  const [projectModalOpen, setProjectModalOpen] = useState(false);
+  const [strategyModalOpen, setStrategyModalOpen] = useState(false);
 
   const selectedRun = useMemo(
     () => runs.find((run) => run.id === selectedRunId) || runDetail,
@@ -145,9 +151,15 @@ export function RunsWorkflowRoute({ apiClient }: RunsWorkflowRouteProps) {
       return;
     }
 
-    const parsedSeed = Number.parseInt(seedInput, 10);
-    if (Number.isNaN(parsedSeed)) {
-      setFormError("Seed must be an integer.");
+    const seedError = validateSeed(seedInput);
+    if (seedError) {
+      setFormError(seedError);
+      return;
+    }
+
+    const datasetVersionError = validateDatasetVersion(datasetVersionInput);
+    if (datasetVersionError) {
+      setFormError(datasetVersionError);
       return;
     }
 
@@ -157,8 +169,8 @@ export function RunsWorkflowRoute({ apiClient }: RunsWorkflowRouteProps) {
         project_id: selectedProjectId,
         strategy_id: selectedStrategyId,
         config: {
-          seed: parsedSeed,
-          dataset_version: datasetVersionInput || "v-ui-default",
+          seed: Number.parseInt(seedInput, 10),
+          dataset_version: datasetVersionInput,
         },
       });
       await refreshRuns();
@@ -199,76 +211,128 @@ export function RunsWorkflowRoute({ apiClient }: RunsWorkflowRouteProps) {
         loading={loadingProjects || loadingStrategies || loadingRuns}
         errorMessage={apiError}
       />
-      {formError ? <div className="error-box">{formError}</div> : null}
+      {formError ? (
+        <div id="runs-form-error" className="error-box">
+          {formError}
+        </div>
+      ) : null}
 
       <form
         onSubmit={onCreateRun}
         style={{ display: "grid", gap: "0.75rem", marginBottom: "1rem" }}
       >
-        <label>
-          Project
-          <select
-            aria-label="Project selector"
-            value={selectedProjectId}
-            onChange={(event) => setSelectedProjectId(event.target.value)}
-            style={{ display: "block", width: "100%" }}
-          >
-            <option value="">Select project</option>
-            {projects.map((project) => (
-              <option key={project.id} value={project.id}>
-                {project.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div id="runs-selectors-section" style={{ display: "grid", gap: "0.75rem" }}>
+          <div id="runs-project-selector-wrapper">
+            <label htmlFor="runs-project-selector">
+              Project
+              <div style={{ display: "flex", gap: "0.5rem" }}>
+                <select
+                  id="runs-project-selector"
+                  aria-label="Project selector"
+                  value={selectedProjectId}
+                  onChange={(event) => setSelectedProjectId(event.target.value)}
+                  style={{ display: "block", flex: 1 }}
+                >
+                  <option value="">Select project</option>
+                  {projects.map((project) => (
+                    <option key={project.id} value={project.id}>
+                      {project.name}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  id="runs-project-new-button"
+                  type="button"
+                  onClick={() => setProjectModalOpen(true)}
+                  title="Create new project"
+                >
+                  + New
+                </button>
+              </div>
+            </label>
+          </div>
 
-        <label>
-          Strategy
-          <select
-            aria-label="Strategy selector"
-            value={selectedStrategyId}
-            onChange={(event) => setSelectedStrategyId(event.target.value)}
-            style={{ display: "block", width: "100%" }}
-          >
-            <option value="">Select strategy</option>
-            {strategies.map((strategy) => (
-              <option key={strategy.id} value={strategy.id}>
-                {strategy.name}
-              </option>
-            ))}
-          </select>
-        </label>
+          <div id="runs-strategy-selector-wrapper">
+            <label htmlFor="runs-strategy-selector">
+              Strategy
+              <div style={{ display: "flex", gap: "0.5rem" }}>
+                <select
+                  id="runs-strategy-selector"
+                  aria-label="Strategy selector"
+                  value={selectedStrategyId}
+                  onChange={(event) => setSelectedStrategyId(event.target.value)}
+                  style={{ display: "block", flex: 1 }}
+                  disabled={!selectedProjectId}
+                >
+                  <option value="">Select strategy</option>
+                  {strategies.map((strategy) => (
+                    <option key={strategy.id} value={strategy.id}>
+                      {strategy.name}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  id="runs-strategy-new-button"
+                  type="button"
+                  onClick={() => setStrategyModalOpen(true)}
+                  disabled={!selectedProjectId}
+                  title="Create new strategy"
+                >
+                  + New
+                </button>
+              </div>
+            </label>
+          </div>
 
-        <label>
-          Dataset version
-          <input
-            aria-label="Dataset version"
-            value={datasetVersionInput}
-            onChange={(event) => setDatasetVersionInput(event.target.value)}
-          />
-        </label>
+          <div id="runs-dataset-version-wrapper">
+            <label htmlFor="runs-dataset-version-input">
+              Dataset version
+              <input
+                id="runs-dataset-version-input"
+                aria-label="Dataset version"
+                value={datasetVersionInput}
+                onChange={(event) => setDatasetVersionInput(event.target.value)}
+                style={{ display: "block", width: "100%" }}
+              />
+            </label>
+          </div>
 
-        <label>
-          Seed
-          <input
-            aria-label="Seed"
-            value={seedInput}
-            onChange={(event) => setSeedInput(event.target.value)}
-          />
-        </label>
+          <div id="runs-seed-wrapper">
+            <label htmlFor="runs-seed-input">
+              Seed
+              <input
+                id="runs-seed-input"
+                aria-label="Seed"
+                value={seedInput}
+                onChange={(event) => setSeedInput(event.target.value)}
+                style={{ display: "block", width: "100%" }}
+              />
+            </label>
+          </div>
+        </div>
 
-        <button type="submit" disabled={creatingRun}>
+        <button
+          id="runs-create-run-button"
+          type="submit"
+          disabled={creatingRun}
+        >
           {creatingRun ? "Creating..." : "Create Run"}
         </button>
       </form>
 
       <div
+        id="runs-main-content"
         style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}
       >
-        <section>
+        <section id="runs-list-section">
           <h3>Run Status List</h3>
-          {runs.length === 0 ? <p className="muted">No runs yet.</p> : null}
+          {runs.length === 0 ? (
+            <p id="runs-empty-state" className="muted">
+              No runs yet.
+            </p>
+          ) : null}
           <ul
+            id="runs-list"
             style={{
               listStyle: "none",
               padding: 0,
@@ -278,7 +342,7 @@ export function RunsWorkflowRoute({ apiClient }: RunsWorkflowRouteProps) {
             }}
           >
             {runs.map((run) => (
-              <li key={run.id}>
+              <li id={`runs-run-item-${run.id}`} key={run.id}>
                 <button
                   type="button"
                   onClick={() => setSelectedRunId(run.id)}
@@ -291,20 +355,27 @@ export function RunsWorkflowRoute({ apiClient }: RunsWorkflowRouteProps) {
           </ul>
         </section>
 
-        <section>
+        <section id="runs-detail-section">
           <h3>Run Detail</h3>
           <AsyncState loading={loadingRunDetail} />
           {!selectedRun && !loadingRunDetail ? (
-            <p className="muted">Select a run to view detail.</p>
+            <p id="runs-detail-empty-state" className="muted">
+              Select a run to view detail.
+            </p>
           ) : null}
           {selectedRun ? (
-            <div style={{ display: "grid", gap: "0.5rem" }}>
-              <div>Run ID: {selectedRun.id}</div>
-              <div>Status: {selectedRun.status}</div>
-              <div>Dataset version: {selectedRun.dataset_version}</div>
-              <div>Seed: {selectedRun.seed}</div>
-              <div>Config hash: {selectedRun.config_hash.slice(0, 12)}...</div>
+            <div id="runs-detail-content" style={{ display: "grid", gap: "0.5rem" }}>
+              <div id="runs-detail-id">Run ID: {selectedRun.id}</div>
+              <div id="runs-detail-status">Status: {selectedRun.status}</div>
+              <div id="runs-detail-dataset-version">
+                Dataset version: {selectedRun.dataset_version}
+              </div>
+              <div id="runs-detail-seed">Seed: {selectedRun.seed}</div>
+              <div id="runs-detail-config-hash">
+                Config hash: {selectedRun.config_hash.slice(0, 12)}...
+              </div>
               <button
+                id="runs-cancel-button"
                 type="button"
                 onClick={onCancelSelectedRun}
                 disabled={!canCancelSelectedRun || cancelingRun}
@@ -315,6 +386,23 @@ export function RunsWorkflowRoute({ apiClient }: RunsWorkflowRouteProps) {
           ) : null}
         </section>
       </div>
+
+      <ProjectCreateModal
+        isOpen={projectModalOpen}
+        onClose={() => setProjectModalOpen(false)}
+        onSuccess={refreshProjects}
+        apiClient={apiClient}
+      />
+
+      <StrategyCreateModal
+        isOpen={strategyModalOpen}
+        projectId={selectedProjectId || null}
+        onClose={() => setStrategyModalOpen(false)}
+        onSuccess={() => {
+          void refreshStrategies(selectedProjectId);
+        }}
+        apiClient={apiClient}
+      />
     </div>
   );
 }
