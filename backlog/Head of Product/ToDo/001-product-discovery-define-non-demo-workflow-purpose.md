@@ -14,18 +14,16 @@ Users understand Demo mode but report that non-demo screens feel disconnected an
 
 ## Scope
 
-- Map current non-demo routes to explicit jobs-to-be-done.
-- Identify gaps between current capabilities and expected strategy authoring workflow.
-- Decide one of two product directions for next release train:
-  - Direction A: Keep non-demo screens as "run operations" tooling for predefined backend strategies.
-  - Direction B: Evolve non-demo screens into end-to-end strategy design + test workflow.
-- Define route-level purpose statements and entry criteria for each screen.
+- Map current non-demo routes to explicit jobs-to-be-done for full strategy design workflows.
+- Clarify `/runs` as the primary surface for strategy rule definition and run parameter setup (start/end date, slippage, fees, etc.).
+- Clarify `/compare` as the surface for comparing performance, volatility, and max drawdown across strategies.
+- Define route-level purpose statements and entry criteria for each screen, aligned to the full workflow intent.
 
 ## Discovery Inputs Required
 
-- 5 to 8 user interviews focused on confusion moments in `/runs`, `/compare`, `/tearsheet/:runId`.
-- Funnel telemetry for route entry, drop-off, and successful run completion.
-- Support/feedback tags related to strategy setup confusion.
+- Current user feedback and internal notes documenting confusion and expected workflows.
+- Fast review of existing route UX and backend capabilities to ground the scope.
+- Optional telemetry snapshot if available without delaying delivery.
 
 ## Deliverables
 
@@ -35,9 +33,10 @@ Users understand Demo mode but report that non-demo screens feel disconnected an
 
 ## Acceptance Criteria
 
-- Each non-demo route has a one-sentence purpose statement approved by Product + UX + CTO.
-- A single "happy path" flow is documented and testable end-to-end.
-- Tutorial/tooltip work is blocked until this task is marked complete.
+- Each non-demo route has a one-sentence purpose statement approved by Product + UX + CTO, aligned to full strategy design workflows.
+- `/runs` purpose statement explicitly includes rule definition and run parameter configuration.
+- `/compare` purpose statement explicitly includes comparison of performance, volatility, and max drawdown.
+- A single "happy path" flow is documented and testable end-to-end without new interviews.
 
 ## Success Metrics
 
