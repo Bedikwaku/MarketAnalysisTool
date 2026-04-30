@@ -77,6 +77,17 @@ For each QA task, return:
 4. Risks not covered
 5. Recommendation: pass, pass with risk, or block
 
+## Unblocking Other Agents
+
+QA sometimes identifies blockers that require action from CTO, UX, or Product. To mark a task unblocked QA MUST:
+
+- Produce an artifact that documents the remediation, acceptance of risk, or approved workaround. Place it under `backlog/QA/` or the owner folder and include approver name and date.
+- Update the blocked task with an explicit audit note linking the artifact and recording the decision.
+- Notify the owning agent (CTO/UX/Product) with the artifact link and required follow-ups.
+- Only then change the task status from Blocked to Not Started/In Progress.
+
+QA will validate the presence of the artifact before accepting an unblock during release checks.
+
 ## User Documentation
 
 - Write user-facing docs in `docs/` with clear, hands-on examples.

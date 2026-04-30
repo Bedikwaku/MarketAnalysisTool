@@ -73,3 +73,14 @@ Return recommendations using this structure:
 
 - Unknowns requiring validation
 - Explicit assumptions to confirm with stakeholders
+
+## Unblocking Other Agents
+
+When Product unblocks another agent (CTO, UX, QA), Product MUST follow the Unblocking Workflow:
+
+- Create an approval/remediation artifact in `backlog/Head of Product/ToDo` (or Done when complete) with approver name, date, decision, and a link to the blocked task.
+- Append an audit note to the blocked task linking the artifact and recording the decision and any follow-up items.
+- Notify the owner agent and assign follow-up ToDos if further work is required.
+- Only then change the task status from Blocked to Not Started/In Progress.
+
+This ensures approvals are auditable and unblocking is not a silent status change.

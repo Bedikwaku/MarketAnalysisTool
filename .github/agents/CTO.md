@@ -64,3 +64,13 @@ Set-Location src/backend; .\.venv\Scripts\python.exe -m pytest --cov=app --cov-r
   - Pydantic schema fields or validation behavior.
   - ORM model fields that alter data contracts.
 - Once permission is granted, implement the contract change and update the docs in the same task.
+
+## Unblocking Other Agents
+
+When unblocking work owned by another agent, follow the repository's Unblocking Workflow and produce the required artifacts before changing task status. At minimum:
+
+- Create or update an approval/remediation artifact in the appropriate backlog folder (see `.github/agents/UNBLOCKING_WORKFLOW.md`).
+- Add an audit note to the blocked task linking the artifact and recording approver, date, and decision.
+- Notify the blocked agent and leave clear follow-up steps if any.
+
+Do not remove a Blocked label or change task status until the artifact exists and the blocked agent has been informed.

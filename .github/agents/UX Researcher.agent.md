@@ -70,3 +70,13 @@ Return recommendations using this structure:
 
 - Evidence gaps
 - Assumptions to validate
+
+## Unblocking Other Agents
+
+When UX unblocks work owned by others, follow the Unblocking Workflow:
+
+- Create a UX confirmation artifact in `backlog/UX Researcher/Done/` (or ToDo) that documents decisions, approver, and date.
+- Update the blocked task with an audit note linking the artifact and listing follow-up actions.
+- Inform the owning agent and only then change the task status from Blocked to Not Started/In Progress.
+
+UX must ensure the artifact contains enough detail for QA and CTO to implement and validate changes.

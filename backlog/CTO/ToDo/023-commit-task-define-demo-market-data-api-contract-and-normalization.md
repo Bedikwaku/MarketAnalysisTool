@@ -1,6 +1,6 @@
 # Commit Task 023: Define Demo Market Data API Contract and Normalization
 
-Status: Split into commit tasks
+Status: In Progress (tracking child tasks)
 
 ## Decomposition
 
@@ -203,3 +203,15 @@ Example:
 ## Estimate
 
 - 1 to 2 working days incremental effort when built immediately after Task 022.
+
+## Plan
+
+1. Execute child tasks in numeric order (024 through 030), keeping contract constants centralized.
+2. Lock schema definitions first, then provider adapter, then normalization and aggregation layers.
+3. Add API routing only after service layer is deterministic and testable.
+4. Complete API/service/integration tests before doc sync to avoid contract drift.
+5. Finalize docs in `technical documents/backend/api.md` and `technical documents/backend/model.md` after tests pass.
+
+## Assistance Needed
+
+- QA: browser-driver validation for Demo Mode flow once endpoint is live and stable.

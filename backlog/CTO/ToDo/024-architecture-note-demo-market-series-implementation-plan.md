@@ -1,6 +1,6 @@
 # Architecture Note: Demo Market Series (Tasks 024-031)
 
-Status: Drafted
+Status: In Progress
 Date: 2026-04-18
 Owner: CTO
 
@@ -120,3 +120,17 @@ Centralize demo market domain error codes in one module used by API + service + 
 - Endpoint contract stable and documented.
 - Tests cover validation, normalization, partial failures, and stale warnings.
 - QA browser-driver suite validates key Demo Mode user flows against stable ids.
+
+## Plan
+
+1. Implement schema and validation for query parameters and symbol whitelist.
+2. Build provider adapter with deterministic fixtures for tests.
+3. Implement normalization primitives as pure functions with unit tests.
+4. Implement aggregation service with partial success behavior and caching.
+5. Wire API endpoint and validate envelope consistency.
+6. Add integration contract snapshot test.
+7. Update backend API and model docs once tests are green.
+
+## Assistance Needed
+
+- QA: create and maintain browser-driver test for demo market series flow using stable DOM ids.
