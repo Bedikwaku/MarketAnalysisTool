@@ -1,7 +1,17 @@
 # Commit Task 030: Update Demo Market API and Model Docs
 
-Status: Not Started
+Status: Completed
 Owner: CTO
+Date Completed: 2026-04-30
+
+Implementation Summary
+----------------------
+Backend API and model documentation updated to reflect the implemented demo market contract. See:
+
+- `technical documents/backend/api.md` — documents `GET /api/v1/market/series` contract, query params, whitelist, response shape, and error codes.
+- `technical documents/backend/model.md` — model details for demo market payload and series metadata (if present).
+
+Docs reference existing tests and implementation files for verification.
 
 ## Objective
 

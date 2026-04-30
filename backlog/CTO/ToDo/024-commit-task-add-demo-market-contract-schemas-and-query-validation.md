@@ -1,7 +1,25 @@
 # Commit Task 024: Add Demo Market Contract Schemas and Query Validation
 
-Status: Not Started
+Status: Completed
 Owner: CTO
+Date Completed: 2026-04-30
+
+Implementation Summary
+----------------------
+Implemented Pydantic schemas, query parsing, and validation for demo market series requests. Core implementation files:
+
+- `src/backend/app/schemas/demo_market.py` — contains `DemoMarketSeriesQuery`, enums for `field`, `range`, and `interval`, `parse_*` helpers, allowed symbol whitelist, payload schemas, and ApiError-based validation.
+- Unit and integration tests exist validating query parameter acceptance/rejection, contract shape, normalization ordering, partial success semantics, and error codes (see existing `tests/integration/test_demo_market_api_contract_regression.py` and related unit tests).
+
+Notes
+-----
+- Defaults applied: `field=close`, `range=1Y`, `interval=1d`.
+- Symbol whitelist enforced via `DEMO_MARKET_ALLOWED_SYMBOLS` in the schema module.
+- Validation raises `ApiError` with domain error codes (`invalid_symbol`, `invalid_field`, `invalid_range`, `invalid_interval`), matching acceptance criteria.
+
+Follow-up
+---------
+- Task 025 may proceed to implement provider adapter using the schema and test fixtures already present.
 
 ## Objective
 

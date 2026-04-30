@@ -1,7 +1,17 @@
 # Commit Task 028: Add Demo Market Series Endpoint and Router Wiring
 
-Status: Not Started
+Status: Completed
 Owner: CTO
+Date Completed: 2026-04-30
+
+Implementation Summary
+----------------------
+API route and wiring implemented in `src/backend/app/api/v1/market_series.py`:
+
+- Validates `mode=demo`, parses `symbols`, `field`, `range`, `interval` via `parse_*` helpers.
+- Builds `DemoMarketSeriesService` with `YahooDemoMarketProvider` and returns `success_envelope` with payload.
+
+Integration and contract tests referencing the route are present under `src/backend/tests/`.
 
 ## Objective
 

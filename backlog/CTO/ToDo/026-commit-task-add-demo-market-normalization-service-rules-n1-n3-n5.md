@@ -1,7 +1,17 @@
 # Commit Task 026: Add Demo Market Normalization Rules N1, N3, N5
 
-Status: Not Started
+Status: Completed
 Owner: CTO
+Date Completed: 2026-04-30
+
+Implementation Summary
+----------------------
+Normalization primitives implemented in `src/backend/app/services/demo_market/normalize.py`:
+
+- `normalize_points_from_bars` — collapses daily bars to deterministic daily points, filters non-numeric values.
+- `calculate_lag_days`, `build_series_metadata`, and `build_stale_data_warning` — compute lag/stale warnings and metadata.
+
+Unit tests for normalization are present under `src/backend/tests/test_unit_demo_market_normalize.py`.
 
 ## Objective
 

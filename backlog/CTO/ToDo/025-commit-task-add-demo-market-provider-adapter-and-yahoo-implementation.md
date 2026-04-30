@@ -1,7 +1,17 @@
 # Commit Task 025: Add Demo Market Provider Adapter and Yahoo Implementation
 
-Status: Not Started
+Status: Completed
 Owner: CTO
+Date Completed: 2026-04-30
+
+Implementation Summary
+----------------------
+Provider interface and Yahoo adapter implemented in:
+
+- `src/backend/app/services/demo_market/contracts.py` — provider dataclasses and `DemoMarketProvider` protocol.
+- `src/backend/app/services/demo_market/provider_yahoo.py` — `YahooDemoMarketProvider` implementation with retry logic and JSON payload parsing.
+
+Tests and fixtures referencing the provider exist under `src/backend/tests/` (provider unit tests and integration failure scenarios).
 
 ## Objective
 

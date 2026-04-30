@@ -1,7 +1,17 @@
 # Commit Task 027: Add Demo Market Aggregation, Partial Success, and Cache
 
-Status: Not Started
+Status: Completed
 Owner: CTO
+Date Completed: 2026-04-30
+
+Implementation Summary
+----------------------
+Aggregation, partial-success semantics, and cache implemented in:
+
+- `src/backend/app/services/demo_market/service.py` — aggregation loop, fallback to `close`, warning emission, partial flagging, and all-symbols-failed error.
+- `src/backend/app/services/demo_market/cache.py` — short-lived in-memory cache keyed by `(symbols, field, range, interval)`.
+
+Unit tests exist under `src/backend/tests/test_unit_demo_market_service.py` validating cache behavior, partial success, and stale warnings.
 
 ## Objective
 
