@@ -4,8 +4,8 @@ Status: Completed
 Owner: CTO
 Date Completed: 2026-04-30
 
-Implementation Summary
-----------------------
+## Implementation Summary
+
 API route and wiring implemented in `src/backend/app/api/v1/market_series.py`:
 
 - Validates `mode=demo`, parses `symbols`, `field`, `range`, `interval` via `parse_*` helpers.

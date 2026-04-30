@@ -5,12 +5,12 @@ owner: UX Researcher
 status: CONFIRMED
 ---
 
-Summary
--------
+## Summary
+
 This document confirms the field list and semantics for the Rule Builder UI used by Demo mode and Run creation flows. This file serves as the UX approval artifact referenced by the CTO task that was previously blocked pending field confirmation.
 
-Confirmed Fields
-----------------
+## Confirmed Fields
+
 - `target`: Symbol selector (single or portfolio). Example values: `AAPL`, `SPY`.
 - `price_field`: Price series to use — `close` | `open` | `high` | `low` | `adj_close`.
 - `indicator`: Indicator or derived series name (e.g., `sma`, `ema`, `rsi`, `log_returns`).
@@ -26,20 +26,20 @@ Confirmed Fields
 - `side`: `buy` | `sell` | `both` — which side the rule applies to.
 - `enabled`: boolean flag to enable/disable the rule.
 
-Notes and UX Decisions
-----------------------
+## Notes and UX Decisions
+
 - `indicator` may accept parameterized input, e.g., `sma(20)`; parsing rules will be defined in the API contract if needed.
 - For Demo mode, supported `price_field` will be restricted to `close` and `adj_close` initially.
 - `quantity` supports a `percent_of_portfolio` shorthand that the backend will normalize into an absolute quantity for simulation.
 
-Acceptance Criteria
--------------------
+## Acceptance Criteria
+
 1. The frontend exposes these fields in the Rule Builder UI with appropriate validation.
 2. The backend schema accepts the same field names and semantics (or provides a documented translation layer).
 3. UX provides example presets: `Simple SMA Crossover`, `RSI Oversold Buy`, `Log-Returns Momentum`.
 
-Follow-up
----------
+## Follow-up
+
 - CTO: proceed with schema implementation and mapping (CTO task 024). Link: backlog/CTO/ToDo/024-commit-task-implement-demo-market-schemas.md
 - QA: add tests to validate UI-to-API mapping for rule creation.
 

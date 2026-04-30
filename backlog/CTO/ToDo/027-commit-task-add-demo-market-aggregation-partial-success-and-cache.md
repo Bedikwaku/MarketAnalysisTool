@@ -4,8 +4,8 @@ Status: Completed
 Owner: CTO
 Date Completed: 2026-04-30
 
-Implementation Summary
-----------------------
+## Implementation Summary
+
 Aggregation, partial-success semantics, and cache implemented in:
 
 - `src/backend/app/services/demo_market/service.py` — aggregation loop, fallback to `close`, warning emission, partial flagging, and all-symbols-failed error.

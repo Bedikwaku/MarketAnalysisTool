@@ -4,8 +4,8 @@ Status: Completed
 Owner: CTO
 Date Completed: 2026-04-30
 
-Implementation Summary
-----------------------
+## Implementation Summary
+
 Unit and integration tests implemented for the demo market service and API. Key test files:
 
 - `src/backend/tests/test_unit_demo_market_normalize.py`

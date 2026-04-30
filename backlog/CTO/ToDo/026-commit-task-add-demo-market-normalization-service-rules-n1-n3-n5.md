@@ -4,8 +4,8 @@ Status: Completed
 Owner: CTO
 Date Completed: 2026-04-30
 
-Implementation Summary
-----------------------
+## Implementation Summary
+
 Normalization primitives implemented in `src/backend/app/services/demo_market/normalize.py`:
 
 - `normalize_points_from_bars` — collapses daily bars to deterministic daily points, filters non-numeric values.

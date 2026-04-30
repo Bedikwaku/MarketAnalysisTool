@@ -4,8 +4,8 @@ Status: Completed
 Owner: CTO
 Date Completed: 2026-04-30
 
-Implementation Summary
-----------------------
+## Implementation Summary
+
 Provider interface and Yahoo adapter implemented in:
 
 - `src/backend/app/services/demo_market/contracts.py` — provider dataclasses and `DemoMarketProvider` protocol.

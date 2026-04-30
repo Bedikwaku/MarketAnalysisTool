@@ -4,8 +4,8 @@ Status: Completed
 Owner: CTO
 Date Completed: 2026-04-30
 
-Implementation Summary
-----------------------
+## Implementation Summary
+
 Backend API and model documentation updated to reflect the implemented demo market contract. See:
 
 - `technical documents/backend/api.md` — documents `GET /api/v1/market/series` contract, query params, whitelist, response shape, and error codes.
