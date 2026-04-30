@@ -1,6 +1,7 @@
 # Commit Task 023: Define Demo Market Data API Contract and Normalization
 
-Status: In Progress (tracking child tasks)
+Status: Completed
+Date Completed: 2026-04-30
 
 ## Decomposition
 

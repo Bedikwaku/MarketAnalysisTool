@@ -158,6 +158,76 @@ describe("runs workflow component", () => {
     });
   });
 
+  it("shows validation error when dataset version is blank", async () => {
+    const apiClient = buildClient();
+
+    render(
+      <MemoryRouter>
+        <RunsWorkflowRoute apiClient={apiClient} />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Create Run" }),
+      ).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText("Strategy selector"), {
+      target: { value: "s1" },
+    });
+    fireEvent.change(screen.getByLabelText("Dataset version"), {
+      target: { value: "   " },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create Run" }));
+
+    expect(screen.getByText("Dataset version is required.")).toBeInTheDocument();
+  });
+
+  it("shows validation error when seed is not an integer", async () => {
+    const apiClient = buildClient();
+
+    render(
+      <MemoryRouter>
+        <RunsWorkflowRoute apiClient={apiClient} />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Create Run" }),
+      ).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText("Strategy selector"), {
+      target: { value: "s1" },
+    });
+    fireEvent.change(screen.getByLabelText("Seed"), {
+      target: { value: "42.5" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create Run" }));
+
+    expect(screen.getByText("Seed must be an integer.")).toBeInTheDocument();
+  });
+
+  it("exposes accessible labels for primary runs form controls", async () => {
+    const apiClient = buildClient();
+
+    render(
+      <MemoryRouter>
+        <RunsWorkflowRoute apiClient={apiClient} />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText("Project selector")).toBeInTheDocument();
+    });
+
+    expect(screen.getByLabelText("Strategy selector")).toBeInTheDocument();
+    expect(screen.getByLabelText("Dataset version")).toBeInTheDocument();
+    expect(screen.getByLabelText("Seed")).toBeInTheDocument();
+  });
+
   it("surfaces network_error when backend cannot be reached", async () => {
     const apiClient = buildClient({ failProjectsList: true });
 

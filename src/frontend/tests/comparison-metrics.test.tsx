@@ -112,6 +112,90 @@ describe("comparison metric rendering", () => {
     expect(screen.getByText("0.7000")).toBeInTheDocument();
   });
 
+  it("renders volatility and max drawdown metrics when present", async () => {
+    const runs: RunSummary[] = [
+      {
+        id: "run-2",
+        project_id: "p1",
+        strategy_id: "s1",
+        status: "queued",
+        dataset_version: "v2",
+        config_hash: "hash-2",
+        seed: 12,
+        config: {},
+        metrics: {
+          return_pct: 1.2,
+          volatility_pct: 0.23,
+          max_drawdown_pct: -0.11,
+        },
+        created_at: "2026-01-02T00:00:00Z",
+        updated_at: "2026-01-02T00:00:00Z",
+      },
+      {
+        id: "run-1",
+        project_id: "p1",
+        strategy_id: "s1",
+        status: "completed",
+        dataset_version: "v1",
+        config_hash: "hash-1",
+        seed: 11,
+        config: {},
+        metrics: {
+          return_pct: 0.7,
+          volatility_pct: 0.18,
+          max_drawdown_pct: -0.2,
+        },
+        created_at: "2026-01-01T00:00:00Z",
+        updated_at: "2026-01-01T00:00:00Z",
+      },
+    ];
+
+    render(
+      <MemoryRouter>
+        <ComparisonRoute apiClient={buildClient(runs)} />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Metric Comparison")).toBeInTheDocument();
+    });
+
+    expect(screen.getByText("volatility_pct")).toBeInTheDocument();
+    expect(screen.getByText("max_drawdown_pct")).toBeInTheDocument();
+    expect(screen.getByText("0.2300")).toBeInTheDocument();
+    expect(screen.getByText("-0.1100")).toBeInTheDocument();
+  });
+
+  it("renders compare empty state when fewer than two runs exist", async () => {
+    const runs: RunSummary[] = [
+      {
+        id: "run-1",
+        project_id: "p1",
+        strategy_id: "s1",
+        status: "queued",
+        dataset_version: "v1",
+        config_hash: "hash-1",
+        seed: 11,
+        config: {},
+        metrics: {},
+        created_at: "2026-01-01T00:00:00Z",
+        updated_at: "2026-01-01T00:00:00Z",
+      },
+    ];
+
+    render(
+      <MemoryRouter>
+        <ComparisonRoute apiClient={buildClient(runs)} />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("At least two runs are required for comparison."),
+      ).toBeInTheDocument();
+    });
+  });
+
   it("renders network_error when runs cannot be loaded", async () => {
     render(
       <MemoryRouter>

@@ -1,8 +1,29 @@
----
 severity: HIGH
 status: open
-root_cause: external_api_failure
+status: pending_cto_implementation
+root_cause: backend_no_retries
+cto_task: backlog/CTO/ToDo/034-backend-demo-market-yahoo-api-resilience.md
+
 ---
+
+## CTO Task Created
+
+- **Task**: [034-backend-demo-market-yahoo-api-resilience.md](../../CTO/ToDo/034-backend-demo-market-yahoo-api-resilience.md)
+- **Date**: 2026-04-30
+- **Assigned To**: CTO
+- **Effort**: 3-5 days
+
+### Frontend Status: ✅ READY
+
+- Error handling is working correctly
+- Test: `demo-mode.browser-flow.test.tsx` - "surfaces all_symbols_failed when the backend responds with provider failure" - PASSING
+- No frontend changes needed; waiting for backend retry logic improvement
+
+### Next Steps
+
+1. CTO to implement retry logic and timeout improvements
+2. QA to validate with test data that reproduces the issue
+3. E2E testing in staging environment with simulated Yahoo API failures
 
 # BUG-002-HIGH-demo-market-yahoo-api-all-symbols-failed
 

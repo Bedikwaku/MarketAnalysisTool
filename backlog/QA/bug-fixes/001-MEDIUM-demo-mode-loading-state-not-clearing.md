@@ -1,7 +1,8 @@
 ---
 severity: MEDIUM
-status: open
-related_cto_task: CTO-XXX (create when assigning)
+status: resolved
+resolved_date: 2026-04-30
+related_cto_task: none
 ---
 
 # BUG-001-MEDIUM-demo-mode-loading-state-not-clearing

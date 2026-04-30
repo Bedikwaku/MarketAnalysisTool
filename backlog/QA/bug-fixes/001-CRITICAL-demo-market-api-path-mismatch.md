@@ -51,3 +51,15 @@ Add a route alias for `/api/v1/demo/market/series` that redirects to the canonic
 
 - Task 028: Add demo market series endpoint and router wiring
 - Design spec: backlog/CTO/ToDo/023 (line 37)
+
+## Resolution Status
+
+✅ **RESOLVED** (2026-04-30)
+
+**Fix Applied**: Option A - Frontend API client updated to call correct endpoint
+
+**Evidence**:
+
+- ✅ Contract test passing: `tests/api-backend-contract.integration.test.ts`
+- ✅ E2E test passing: `tests/demo-mode.e2e-comprehensive.test.tsx`
+- Demo mode asset selection working correctly

@@ -28,6 +28,27 @@ Define validation tests for `/runs` rule definition and parameter inputs once th
 
 Blocked (awaiting finalized run payload schema)
 
+## QA Audit Note (2026-04-30)
+
+- Partial frontend validation coverage is now in place for currently implemented fields:
+  - seed integer validation
+  - dataset version required validation
+  - required selector validation
+  - accessibility labels for key form controls
+- Contract-level rule builder and parameter schema validation cannot be finalized until CTO confirms payload contract and rule DSL structure.
+- Blocking dependency tracked in CTO backlog task 033.
+
+## Current Coverage Scope / Risk / Test Types
+
+- Coverage scope now:
+  - In: current Runs UI field validations and error message assertions.
+  - Out: finalized entry/exit rule payload validation matrix (schema not approved).
+- Risk level: High (payload/schema mismatch can cause run creation failures or silent validation regressions).
+- Test types planned after unblocking:
+  - Frontend integration tests for blocking and non-blocking validation paths.
+  - Backend API contract tests for request schema and error envelope details.
+  - Accessibility assertions for rule errors and field-level announcements.
+
 ## Unblocked By
 
 - CTO approval of run payload contract changes.
