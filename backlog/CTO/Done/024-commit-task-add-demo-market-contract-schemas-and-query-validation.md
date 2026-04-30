@@ -1,3 +1,17 @@
+---
+title: Completed - Add Demo Market Contract Schemas and Query Validation (024)
+date: 2026-04-30
+owner: CTO
+commit: 1300334902748c695835952eea1cee10e86123d1
+---
+
+Summary
+-------
+Implemented Pydantic schemas and query parsing/validation for `GET /api/v1/market/series` demo mode.
+
+Key files
+- `src/backend/app/schemas/demo_market.py`
+- Tests: `src/backend/tests/test_unit_demo_market_contract.py`
 # Commit Task 024: Add Demo Market Contract Schemas and Query Validation
 
 Status: ToDo

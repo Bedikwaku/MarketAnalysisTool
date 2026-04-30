@@ -1,3 +1,17 @@
+---
+title: Completed - Update Demo Market API and Model Docs (030)
+date: 2026-04-30
+owner: CTO
+commit: 38981e8bd15e3fa9b14d9938127d787c708f3e48
+---
+
+Summary
+-------
+Backend API and model documentation updated to reflect the implemented demo market contract and response examples.
+
+Key files
+- `technical documents/backend/api.md`
+- `technical documents/backend/model.md`
 # Commit Task 030: Update Demo Market API and Model Docs
 
 Status: ToDo

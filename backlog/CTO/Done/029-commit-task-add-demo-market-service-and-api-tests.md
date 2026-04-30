@@ -1,3 +1,20 @@
+---
+title: Completed - Add Demo Market Service and API Tests (029)
+date: 2026-04-30
+owner: CTO
+commit: 0c6eff971a65f0cf9b277101e051bba852684da0
+---
+
+Summary
+-------
+Unit and integration tests added covering provider, normalization, aggregation, cache, partial-success semantics, and contract snapshot shape.
+
+Key files
+- `src/backend/tests/test_unit_demo_market_normalize.py`
+- `src/backend/tests/test_unit_demo_market_provider.py`
+- `src/backend/tests/test_unit_demo_market_service.py`
+- `src/backend/tests/integration/test_demo_market_contract_snapshot.py`
+- `src/backend/tests/integration/test_demo_market_api_contract_regression.py`
 # Commit Task 029: Add Demo Market Service and API Tests
 
 Status: ToDo

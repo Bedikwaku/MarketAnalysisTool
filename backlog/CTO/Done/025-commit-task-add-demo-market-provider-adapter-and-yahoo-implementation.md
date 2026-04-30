@@ -1,3 +1,18 @@
+---
+title: Completed - Add Demo Market Provider Adapter and Yahoo Implementation (025)
+date: 2026-04-30
+owner: CTO
+commit: 1eb515d52657cd9cb3c0ee8a9b17b4bfeda0d82e
+---
+
+Summary
+-------
+Implemented the provider port and Yahoo adapter with retry and payload parsing.
+
+Key files
+- `src/backend/app/services/demo_market/contracts.py`
+- `src/backend/app/services/demo_market/provider_yahoo.py`
+- Tests: `src/backend/tests/test_unit_demo_market_provider.py`
 # Commit Task 025: Add Demo Market Provider Adapter and Yahoo Implementation
 
 Status: ToDo

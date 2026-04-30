@@ -1,3 +1,17 @@
+---
+title: Completed - Add Demo Market Series Endpoint and Router Wiring (028)
+date: 2026-04-30
+owner: CTO
+commit: c3673962cf6691557890da9eeef24781abb48e7f
+---
+
+Summary
+-------
+API route implemented for `GET /api/v1/market/series` with `mode=demo` validation, parameter parsing, and service wiring.
+
+Key files
+- `src/backend/app/api/v1/market_series.py`
+- Tests: `src/backend/tests/integration/test_demo_market_api_contract_regression.py`
 # Commit Task 028: Add Demo Market Series Endpoint and Router Wiring
 
 Status: ToDo

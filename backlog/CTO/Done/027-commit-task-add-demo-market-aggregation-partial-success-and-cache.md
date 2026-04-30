@@ -1,3 +1,18 @@
+---
+title: Completed - Add Demo Market Aggregation, Partial Success, and Cache (027)
+date: 2026-04-30
+owner: CTO
+commit: 96c28fab6633b147bd8a271b4e4e48ed2db38864
+---
+
+Summary
+-------
+Implemented aggregation service preserving request order, partial-success semantics with warnings, and short-lived in-memory cache.
+
+Key files
+- `src/backend/app/services/demo_market/service.py`
+- `src/backend/app/services/demo_market/cache.py`
+- Tests: `src/backend/tests/test_unit_demo_market_service.py`
 # Commit Task 027: Add Demo Market Aggregation, Partial Success, and Cache
 
 Status: ToDo
