@@ -8,8 +8,10 @@ from app.schemas.demo_market import DemoMarketInterval, DemoMarketRange
 class DemoMarketRawBar:
     timestamp: int
     open: float | None
-    close: float | None
-    volume: float | None
+    high: float | None = None
+    low: float | None = None
+    close: float | None = None
+    volume: float | None = None
 
 
 @dataclass(frozen=True)

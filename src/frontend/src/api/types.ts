@@ -32,13 +32,20 @@ export type RunSummary = {
 
 export type DemoMarketField = "open" | "close" | "volume";
 
+export type DemoMarketFillMethod = "backfill" | "forward_fill" | "midpoint";
+
 export type DemoMarketRange = "1M" | "3M" | "6M" | "1Y" | "3Y" | "5Y" | "ALL";
 
 export type DemoMarketInterval = "1d";
 
 export type DemoMarketPoint = {
   date: string;
-  value: number;
+  value?: number | null;
+  open?: number | null;
+  high?: number | null;
+  low?: number | null;
+  close?: number | null;
+  volume?: number | null;
 };
 
 export type DemoMarketSeriesItem = {
@@ -66,6 +73,7 @@ export type DemoMarketSeriesResponse = {
   field: DemoMarketField;
   range: DemoMarketRange;
   interval: DemoMarketInterval;
+  fill_method?: DemoMarketFillMethod;
   series: DemoMarketSeriesItem[];
   warnings: DemoMarketWarning[];
 };

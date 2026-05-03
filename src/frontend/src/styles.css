@@ -123,6 +123,31 @@ body {
   gap: 0.3rem;
 }
 
+.asset-search {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.65rem;
+}
+
+.asset-search input {
+  border: 1px solid rgba(19, 32, 49, 0.18);
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+}
+
+.asset-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.7rem;
+}
+
+.asset-empty-state {
+  padding: 0.3rem 0.1rem;
+}
+
 .asset-item {
   display: grid;
   grid-template-columns: 20px 1fr auto;
@@ -178,6 +203,13 @@ body {
     rgba(238, 248, 255, 0.7)
   );
   overflow: hidden;
+}
+
+.chart-subtitle {
+  fill: rgba(19, 32, 49, 0.86);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 .axis-label {

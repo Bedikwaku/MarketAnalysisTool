@@ -3,9 +3,11 @@ uvicorn<1.0,>=0.30
 pydantic<3.0,>=2.7
 sqlalchemy<3.0,>=2.0
 alembic<2.0,>=1.13
+httpx<1.0,>=0.27
 
 [dev]
 pytest<9.0,>=8.0
+pytest-cov<8.0,>=7.0
 httpx<1.0,>=0.27
 ruff<1.0,>=0.6
 mypy<2.0,>=1.11

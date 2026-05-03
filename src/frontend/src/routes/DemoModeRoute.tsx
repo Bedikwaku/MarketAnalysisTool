@@ -6,6 +6,7 @@ import type {
   DemoMarketRange,
   DemoMarketSeriesItem,
 } from "../api/types";
+import { getSymbolColor } from "../utils/colorPersistence";
 
 type DemoModeRouteProps = {
   apiClient: ApiClient;
@@ -33,18 +34,7 @@ const RANGE_PRESETS: DemoMarketRange[] = [
   "ALL",
 ];
 const FIELDS: DemoMarketField[] = ["open", "close", "volume"];
-const COLORS = [
-  "#0f4c5c",
-  "#e36414",
-  "#2a9d8f",
-  "#6a4c93",
-  "#bc4749",
-  "#3a86ff",
-  "#588157",
-  "#1d3557",
-];
-
-const ASSETS: AssetOption[] = [
+const DEMO_ASSETS: AssetOption[] = [
   { symbol: "GC=F", label: "Gold" },
   { symbol: "^TNX", label: "US 10Y Treasury Yield" },
   { symbol: "SPY", label: "SPY" },
@@ -55,12 +45,36 @@ const ASSETS: AssetOption[] = [
   { symbol: "BTC-USD", label: "Bitcoin" },
 ];
 
+const ASSETS: AssetOption[] = [
+  ...DEMO_ASSETS,
+  { symbol: "QQQ", label: "NASDAQ 100 ETF" },
+  { symbol: "IWM", label: "Russell 2000 ETF" },
+  { symbol: "DIA", label: "Dow Jones ETF" },
+  { symbol: "GLD", label: "Gold ETF" },
+  { symbol: "SLV", label: "Silver ETF" },
+  { symbol: "TLT", label: "20+ Year Treasury ETF" },
+  { symbol: "HYG", label: "High Yield Bond ETF" },
+  { symbol: "LQD", label: "Investment Grade Bond ETF" },
+  { symbol: "USO", label: "Crude Oil ETF" },
+  { symbol: "UNG", label: "Natural Gas ETF" },
+  { symbol: "ETH-USD", label: "Ethereum" },
+  { symbol: "^GSPC", label: "S&P 500" },
+  { symbol: "^IXIC", label: "Nasdaq Composite" },
+  { symbol: "^DJI", label: "Dow Jones Industrial Average" },
+  { symbol: "^RUT", label: "Russell 2000 Index" },
+  { symbol: "GBPUSD=X", label: "GBP/USD" },
+  { symbol: "USDJPY=X", label: "USD/JPY" },
+];
+
 const SVG_WIDTH = 980;
-const SVG_HEIGHT = 420;
-const PADDING = { top: 24, right: 24, bottom: 48, left: 72 };
+const SVG_HEIGHT = 500;
+const MAIN_PLOT = { top: 24, height: 260 };
+const VOLUME_PLOT = { top: 332, height: 120 };
+const PADDING = { right: 24, bottom: 28, left: 72 };
 
 export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
   const [selectedSymbols, setSelectedSymbols] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
   const [field, setField] = useState<DemoMarketField>("close");
   const [range, setRange] = useState<DemoMarketRange>("1Y");
   const [chartType, setChartType] = useState<ChartType>("line");
@@ -123,9 +137,24 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
     [hiddenSymbols, series],
   );
 
+  const filteredAssets = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLowerCase();
+    if (!normalizedQuery) {
+      return ASSETS;
+    }
+
+    return ASSETS.filter((asset) => {
+      const symbolMatch = asset.symbol.toLowerCase().includes(normalizedQuery);
+      const labelMatch = asset.label.toLowerCase().includes(normalizedQuery);
+      return symbolMatch || labelMatch;
+    });
+  }, [searchQuery]);
+
   const yDomain = useMemo(() => {
     const values = visibleSeries.flatMap((item) =>
-      item.points.map((point) => point.value),
+      item.points
+        .map((point) => point.value)
+        .filter((value): value is number => typeof value === "number"),
     );
     if (!values.length) {
       return { min: 0, max: 1 };
@@ -159,34 +188,73 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
       dateToX.set(date, x);
     });
 
-    const plotHeight = SVG_HEIGHT - PADDING.top - PADDING.bottom;
+    const plotHeight = MAIN_PLOT.height;
     const valueToY = (value: number): number => {
       const ratio = (value - yDomain.min) / (yDomain.max - yDomain.min);
-      return SVG_HEIGHT - PADDING.bottom - ratio * plotHeight;
+      return MAIN_PLOT.top + plotHeight - ratio * plotHeight;
+    };
+
+    const volumeValues = visibleSeries.flatMap((item) =>
+      item.points
+        .map((point) => point.volume)
+        .filter((value): value is number => typeof value === "number"),
+    );
+    const volumeDomain = buildDomain(volumeValues);
+    const volumeToY = (value: number): number => {
+      const ratio =
+        (value - volumeDomain.min) / (volumeDomain.max - volumeDomain.min);
+      return VOLUME_PLOT.top + VOLUME_PLOT.height - ratio * VOLUME_PLOT.height;
     };
 
     const perSeries = visibleSeries.map((item, index) => {
-      const points: Point2D[] = item.points
+      const points = item.points
         .map((point) => {
           const x = dateToX.get(point.date);
           if (x === undefined) {
             return null;
           }
-          return { x, y: valueToY(point.value) };
+          const mainValue =
+            point.value ?? point.close ?? point.open ?? point.high ?? point.low;
+          if (mainValue === undefined || mainValue === null) {
+            return null;
+          }
+          return {
+            x,
+            y: valueToY(mainValue),
+            volumeY:
+              typeof point.volume === "number" ? volumeToY(point.volume) : null,
+          };
         })
-        .filter((point): point is Point2D => point !== null);
+        .filter(
+          (
+            point,
+          ): point is Point2D & {
+            volumeY: number | null;
+          } => point !== null,
+        );
 
       return {
         symbol: item.symbol,
         points,
-        color: COLORS[index % COLORS.length],
+        color: getSymbolColor(item.symbol),
       };
     });
 
     return {
       dates: sortedDates,
       perSeries,
-      yTicks: createYTicks(yDomain.min, yDomain.max),
+      yTicks: createYTicks(
+        yDomain.min,
+        yDomain.max,
+        MAIN_PLOT.top,
+        MAIN_PLOT.height,
+      ),
+      volumeTicks: createYTicks(
+        volumeDomain.min,
+        volumeDomain.max,
+        VOLUME_PLOT.top,
+        VOLUME_PLOT.height,
+      ),
     };
   }, [visibleSeries, yDomain.max, yDomain.min]);
 
@@ -246,13 +314,36 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
           aria-label="Demo mode controls"
         >
           <h3>Assets</h3>
+          <label className="asset-search" htmlFor="demo-market-asset-search">
+            <span className="muted">Search assets</span>
+            <input
+              id="demo-market-asset-search"
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Symbol or name"
+            />
+          </label>
+          <div className="asset-chip-row" aria-label="Demo quick select assets">
+            {DEMO_ASSETS.map((asset) => (
+              <button
+                id={`demo-market-quick-${asset.symbol.replace(/[^a-zA-Z0-9_-]/g, "-")}`}
+                key={asset.symbol}
+                type="button"
+                className={`chip${selectedSet.has(asset.symbol) ? " active" : ""}`}
+                onClick={() => toggleSymbol(asset.symbol)}
+              >
+                {asset.label}
+              </button>
+            ))}
+          </div>
           <div
             id="demo-market-symbols-input"
             className="asset-list"
             role="group"
             aria-label="Asset selector"
           >
-            {ASSETS.map((asset) => (
+            {filteredAssets.map((asset) => (
               <label className="asset-item" key={asset.symbol}>
                 <input
                   id={`demo-market-symbol-${asset.symbol.replace(/[^a-zA-Z0-9_-]/g, "-")}`}
@@ -264,6 +355,9 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
                 <span className="muted asset-symbol">{asset.symbol}</span>
               </label>
             ))}
+            {!filteredAssets.length ? (
+              <div className="muted asset-empty-state">No matching assets.</div>
+            ) : null}
           </div>
 
           <h3>Field</h3>
@@ -454,7 +548,7 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
                       return item.points.map((point, pointIndex) => {
                         const barWidth = 10 / visibleCount;
                         const x = point.x - 5 + seriesIndex * barWidth;
-                        const yBase = SVG_HEIGHT - PADDING.bottom;
+                        const yBase = MAIN_PLOT.top + MAIN_PLOT.height;
                         return (
                           <rect
                             key={`${item.symbol}-${pointIndex}`}
@@ -468,6 +562,74 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
                         );
                       });
                     })}
+
+                <text x={PADDING.left} y={18} className="chart-subtitle">
+                  Price
+                </text>
+                <text
+                  x={PADDING.left}
+                  y={VOLUME_PLOT.top - 10}
+                  className="chart-subtitle"
+                >
+                  Volume
+                </text>
+
+                <rect
+                  x={PADDING.left}
+                  y={VOLUME_PLOT.top}
+                  width={SVG_WIDTH - PADDING.left - PADDING.right}
+                  height={VOLUME_PLOT.height}
+                  fill="rgba(255,255,255,0.45)"
+                  stroke="rgba(19,32,49,0.16)"
+                />
+
+                {chartData.volumeTicks.map((tick) => (
+                  <g key={`volume-${tick.value}`}>
+                    <line
+                      x1={PADDING.left}
+                      x2={SVG_WIDTH - PADDING.right}
+                      y1={tick.y}
+                      y2={tick.y}
+                      stroke="rgba(19,32,49,0.08)"
+                      strokeDasharray="3 4"
+                    />
+                    <text
+                      x={SVG_WIDTH - PADDING.right + 2}
+                      y={tick.y + 4}
+                      className="axis-label"
+                    >
+                      {tick.label}
+                    </text>
+                  </g>
+                ))}
+
+                {chartData.perSeries.map((item, seriesIndex) => {
+                  if (!item.points.length) {
+                    return null;
+                  }
+
+                  const visibleCount = Math.max(chartData.perSeries.length, 1);
+                  return item.points.map((point, pointIndex) => {
+                    const barWidth = 10 / visibleCount;
+                    const x = point.x - 5 + seriesIndex * barWidth;
+                    const yBase = VOLUME_PLOT.top + VOLUME_PLOT.height;
+                    if (point.volumeY === null) {
+                      return null;
+                    }
+
+                    return (
+                      <rect
+                        key={`volume-${item.symbol}-${pointIndex}`}
+                        x={x}
+                        width={barWidth}
+                        y={Math.min(point.volumeY, yBase)}
+                        height={Math.max(yBase - point.volumeY, 1)}
+                        fill={item.color}
+                        opacity="0.55"
+                      />
+                    );
+                  });
+                })}
               </svg>
             </div>
           ) : null}
@@ -478,8 +640,9 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
             role="group"
             aria-label="Series legend"
           >
-            {series.map((item, index) => {
+            {series.map((item) => {
               const hidden = hiddenSymbols.has(item.symbol);
+              const color = getSymbolColor(item.symbol);
               return (
                 <button
                   id={`demo-market-legend-item-${item.symbol.replace(/[^a-zA-Z0-9_-]/g, "-")}`}
@@ -491,7 +654,7 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
                 >
                   <span
                     className="legend-color"
-                    style={{ backgroundColor: COLORS[index % COLORS.length] }}
+                    style={{ backgroundColor: color }}
                   />
                   {item.display_name} ({item.symbol})
                 </button>
@@ -527,15 +690,16 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
 function createYTicks(
   min: number,
   max: number,
+  plotTop: number,
+  plotHeight: number,
 ): Array<{ value: number; y: number; label: string }> {
   const count = 5;
   const ticks: Array<{ value: number; y: number; label: string }> = [];
-  const plotHeight = SVG_HEIGHT - PADDING.top - PADDING.bottom;
 
   for (let index = 0; index < count; index += 1) {
     const ratio = index / (count - 1);
     const value = max - ratio * (max - min);
-    const y = PADDING.top + ratio * plotHeight;
+    const y = plotTop + ratio * plotHeight;
     ticks.push({
       value,
       y,
@@ -544,6 +708,21 @@ function createYTicks(
   }
 
   return ticks;
+}
+
+function buildDomain(values: number[]): { min: number; max: number } {
+  if (!values.length) {
+    return { min: 0, max: 1 };
+  }
+
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  if (min === max) {
+    return { min: min - 1, max: max + 1 };
+  }
+
+  const padding = (max - min) * 0.08;
+  return { min: min - padding, max: max + padding };
 }
 
 function toErrorMessage(error: unknown): string {

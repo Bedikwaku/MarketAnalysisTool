@@ -14,19 +14,32 @@ def normalize_points_from_bars(
     bars: list[DemoMarketRawBar],
     field: DemoMarketField,
 ) -> list[DemoMarketPoint]:
-    daily_values: dict[str, float] = {}
+    daily_bars: dict[str, DemoMarketRawBar] = {}
 
     for bar in sorted(bars, key=lambda item: item.timestamp):
+        day = datetime.fromtimestamp(bar.timestamp, tz=UTC).date().isoformat()
+        daily_bars[day] = bar
+
+    points: list[DemoMarketPoint] = []
+    for day, bar in sorted(daily_bars.items()):
         value = _field_value(bar=bar, field=field)
         numeric_value = _coerce_numeric(value)
         if numeric_value is None:
             continue
 
-        day = datetime.fromtimestamp(bar.timestamp, tz=UTC).date().isoformat()
-        # Keep one deterministic bar value per day while preserving latest-in-day overwrite.
-        daily_values[day] = numeric_value
+        points.append(
+            DemoMarketPoint(
+                date=day,
+                value=numeric_value,
+                open=_coerce_numeric(bar.open),
+                high=_coerce_numeric(bar.high),
+                low=_coerce_numeric(bar.low),
+                close=_coerce_numeric(bar.close),
+                volume=_coerce_numeric(bar.volume),
+            )
+        )
 
-    return [DemoMarketPoint(date=day, value=value) for day, value in sorted(daily_values.items())]
+    return points
 
 
 def build_series_metadata(

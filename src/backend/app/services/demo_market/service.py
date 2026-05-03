@@ -5,6 +5,7 @@ from app.schemas.demo_market import (
     DEMO_MARKET_ALLOWED_SYMBOLS,
     DEMO_MARKET_ERROR_ALL_SYMBOLS_FAILED,
     DemoMarketField,
+    DemoMarketFillMethod,
     DemoMarketInterval,
     DemoMarketRange,
     DemoMarketSeriesItem,
@@ -37,6 +38,7 @@ class DemoMarketSeriesService:
         field: DemoMarketField,
         data_range: DemoMarketRange,
         interval: DemoMarketInterval,
+        fill_method: DemoMarketFillMethod = DemoMarketFillMethod.BACKFILL,
         request_date: date | None = None,
     ) -> DemoMarketSeriesPayload:
         effective_date = request_date or datetime.now(tz=UTC).date()
@@ -45,6 +47,7 @@ class DemoMarketSeriesService:
             field=field,
             data_range=data_range,
             interval=interval,
+            fill_method=fill_method,
         )
 
         cached = self.cache.get(cache_key)
@@ -145,6 +148,7 @@ class DemoMarketSeriesService:
             field=field,
             range=data_range,
             interval=interval,
+            fill_method=fill_method,
             series=payload_series,
             warnings=warnings,
         )
@@ -158,5 +162,6 @@ class DemoMarketSeriesService:
         field: DemoMarketField,
         data_range: DemoMarketRange,
         interval: DemoMarketInterval,
+        fill_method: DemoMarketFillMethod,
     ) -> tuple:
-        return (tuple(symbols), field.value, data_range.value, interval.value)
+        return (tuple(symbols), field.value, data_range.value, interval.value, fill_method.value)

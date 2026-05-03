@@ -24,3 +24,6 @@ Thumbs.db
 # Logs
 *.log
 src/backend/market_analysis.db
+
+
+*.db

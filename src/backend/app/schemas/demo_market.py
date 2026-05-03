@@ -9,11 +9,28 @@ DEMO_MARKET_ALLOWED_SYMBOLS: tuple[str, ...] = (
     "GC=F",
     "^TNX",
     "SPY",
+    "QQQ",
+    "IWM",
+    "DIA",
+    "BTC-USD",
+    "ETH-USD",
+    "GLD",
+    "SLV",
+    "TLT",
+    "HYG",
+    "LQD",
+    "USO",
+    "UNG",
     "BZ=F",
     "CL=F",
+    "^GSPC",
+    "^IXIC",
+    "^DJI",
+    "^RUT",
     "^FCHI",
     "EURUSD=X",
-    "BTC-USD",
+    "GBPUSD=X",
+    "USDJPY=X",
 )
 
 DEMO_MARKET_ERROR_INVALID_SYMBOL = "invalid_symbol"
@@ -28,6 +45,12 @@ class DemoMarketField(str, Enum):
     OPEN = "open"
     CLOSE = "close"
     VOLUME = "volume"
+
+
+class DemoMarketFillMethod(str, Enum):
+    BACKFILL = "backfill"
+    FORWARD_FILL = "forward_fill"
+    MIDPOINT = "midpoint"
 
 
 class DemoMarketRange(str, Enum):
@@ -46,7 +69,12 @@ class DemoMarketInterval(str, Enum):
 
 class DemoMarketPoint(BaseModel):
     date: str
-    value: float
+    value: float | None = None
+    open: float | None = None
+    high: float | None = None
+    low: float | None = None
+    close: float | None = None
+    volume: float | None = None
 
 
 class DemoMarketSeriesMetadata(BaseModel):
@@ -76,6 +104,7 @@ class DemoMarketSeriesPayload(BaseModel):
     field: DemoMarketField
     range: DemoMarketRange
     interval: DemoMarketInterval
+    fill_method: DemoMarketFillMethod = DemoMarketFillMethod.BACKFILL
     series: list[DemoMarketSeriesItem] = Field(default_factory=list)
     warnings: list[DemoMarketWarning] = Field(default_factory=list)
 
@@ -86,6 +115,7 @@ class DemoMarketSeriesQuery(BaseModel):
     field: DemoMarketField = DemoMarketField.CLOSE
     range: DemoMarketRange = DemoMarketRange.ONE_YEAR
     interval: DemoMarketInterval = DemoMarketInterval.ONE_DAY
+    fill_method: DemoMarketFillMethod = DemoMarketFillMethod.BACKFILL
 
     @field_validator("symbols", mode="before")
     @classmethod
@@ -163,4 +193,19 @@ def parse_interval(value: str | None) -> DemoMarketInterval:
             code=DEMO_MARKET_ERROR_INVALID_INTERVAL,
             message="Query parameter interval is invalid.",
             details={"received": value, "allowed": [item.value for item in DemoMarketInterval]},
+        ) from exc
+
+
+def parse_fill_method(value: str | None) -> DemoMarketFillMethod:
+    if value is None:
+        return DemoMarketFillMethod.BACKFILL
+
+    try:
+        return DemoMarketFillMethod(value)
+    except ValueError as exc:
+        raise ApiError(
+            status_code=400,
+            code="invalid_fill_method",
+            message="Query parameter fill_method is invalid.",
+            details={"received": value, "allowed": [item.value for item in DemoMarketFillMethod]},
         ) from exc

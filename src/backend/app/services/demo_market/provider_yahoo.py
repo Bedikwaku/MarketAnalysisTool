@@ -3,7 +3,7 @@ import logging
 from time import sleep
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote_plus
-from urllib.request import Request, urlopen
+import httpx
 
 from app.schemas.demo_market import (
     DEMO_MARKET_ERROR_PROVIDER_UNAVAILABLE,
@@ -42,6 +42,11 @@ class YahooDemoMarketProvider(DemoMarketProvider):
 
     def __init__(self, *, timeout_seconds: float = 12.0) -> None:
         self.timeout_seconds = timeout_seconds
+        self._client = httpx.Client(
+            headers={"User-Agent": _USER_AGENT},
+            timeout=self.timeout_seconds,
+            limits=httpx.Limits(max_keepalive_connections=10, max_connections=20),
+        )
 
     def fetch(
         self,
@@ -119,12 +124,16 @@ class YahooDemoMarketProvider(DemoMarketProvider):
         interval: DemoMarketInterval,
     ) -> dict:
         url = self._build_url(symbol=symbol, data_range=data_range, interval=interval)
-        request = Request(url, headers={"User-Agent": _USER_AGENT})
         logger.debug("Fetching Yahoo market data symbol=%s url=%s", symbol, url)
-        with urlopen(request, timeout=self.timeout_seconds) as response:
-            body = response.read().decode("utf-8")
+        response = self._client.get(url)
+        try:
+            response.raise_for_status()
+        except httpx.HTTPStatusError as exc:
+            status = exc.response.status_code
+            message = f"Yahoo provider HTTP error {status} for symbol {symbol}."
+            raise RuntimeError(message) from exc
 
-        data = json.loads(body)
+        data = response.json()
 
         chart = data.get("chart") or {}
         chart_error = chart.get("error")
@@ -139,9 +148,16 @@ class YahooDemoMarketProvider(DemoMarketProvider):
         return results[0]
 
     @staticmethod
-    def _is_retryable_transport_error(error: Exception) -> bool:
+    def _is_retryable_transport_error(
+        error: HTTPError | URLError | TimeoutError | httpx.HTTPStatusError | httpx.TransportError,
+    ) -> bool:
         if isinstance(error, HTTPError):
             return error.code in _RETRYABLE_HTTP_STATUS_CODES
+        if isinstance(error, httpx.HTTPStatusError):
+            response = getattr(error, "response", None)
+            return bool(response and response.status_code in _RETRYABLE_HTTP_STATUS_CODES)
+        if isinstance(error, httpx.TransportError):
+            return True
         return isinstance(error, (URLError, TimeoutError))
 
     def _to_series(self, *, symbol: str, payload: dict) -> DemoMarketProviderSeries:
@@ -152,6 +168,8 @@ class YahooDemoMarketProvider(DemoMarketProvider):
         quote = quote_values[0] if quote_values else {}
 
         opens = quote.get("open") or []
+        highs = quote.get("high") or []
+        lows = quote.get("low") or []
         closes = quote.get("close") or []
         volumes = quote.get("volume") or []
 
@@ -161,6 +179,8 @@ class YahooDemoMarketProvider(DemoMarketProvider):
                 DemoMarketRawBar(
                     timestamp=int(timestamp),
                     open=self._coerce_number(values=opens, index=index),
+                    high=self._coerce_number(values=highs, index=index),
+                    low=self._coerce_number(values=lows, index=index),
                     close=self._coerce_number(values=closes, index=index),
                     volume=self._coerce_number(values=volumes, index=index),
                 )
