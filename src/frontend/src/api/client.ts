@@ -1,5 +1,6 @@
 import type {
   ApiEnvelope,
+  DemoMarketFillMethod,
   DemoMarketField,
   DemoMarketInterval,
   DemoMarketRange,
@@ -307,6 +308,7 @@ export function createApiClient(params?: {
         field?: DemoMarketField;
         range?: DemoMarketRange;
         interval?: DemoMarketInterval;
+        fillMethod?: DemoMarketFillMethod;
       }) => {
         const query = new URLSearchParams();
         query.set("mode", "demo");
@@ -319,6 +321,9 @@ export function createApiClient(params?: {
         }
         if (params.interval) {
           query.set("interval", params.interval);
+        }
+        if (params.fillMethod) {
+          query.set("fill_method", params.fillMethod);
         }
         return request<DemoMarketSeriesResponse>(
           `/api/v1/market/series?${query.toString()}`,

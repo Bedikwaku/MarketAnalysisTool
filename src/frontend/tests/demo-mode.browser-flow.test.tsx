@@ -94,8 +94,8 @@ describe("demo mode browser-driver flow", () => {
       ).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole("checkbox", { name: /SPY/i }));
-    fireEvent.click(screen.getByRole("checkbox", { name: /Bitcoin/i }));
+    fireEvent.click(screen.getByRole("button", { name: /SPY/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Bitcoin/i }));
 
     await waitFor(() => {
       const marketRequests = (
@@ -177,7 +177,7 @@ describe("demo mode browser-driver flow", () => {
       ).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole("checkbox", { name: /SPY/i }));
+    fireEvent.click(screen.getByRole("button", { name: /SPY/i }));
 
     await waitFor(() => {
       expect(

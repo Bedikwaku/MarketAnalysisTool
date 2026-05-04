@@ -36,9 +36,9 @@ describe("Demo Mode - Error State Rendering Debug", () => {
     expect(initialError).not.toBeInTheDocument();
 
     // Select an asset to trigger the API call
-    const checkbox = document.getElementById("demo-market-symbol-SPY");
-    expect(checkbox).toBeInTheDocument();
-    fireEvent.click(checkbox!);
+    const spyButton = screen.getByRole("button", { name: /SPY/i });
+    expect(spyButton).toBeInTheDocument();
+    fireEvent.click(spyButton);
 
     // Wait for error state to appear
     await waitFor(
@@ -74,8 +74,8 @@ describe("Demo Mode - Error State Rendering Debug", () => {
     );
 
     // Select an asset to trigger the API call
-    const checkbox = document.getElementById("demo-market-symbol-SPY");
-    fireEvent.click(checkbox!);
+    const spyButton = screen.getByRole("button", { name: /SPY/i });
+    fireEvent.click(spyButton);
 
     // Wait for loading state
     await waitFor(() => {

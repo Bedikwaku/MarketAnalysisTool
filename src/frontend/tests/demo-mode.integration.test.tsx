@@ -87,8 +87,12 @@ describe("demo mode integration", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole("checkbox", { name: /SPY/i }));
-    fireEvent.click(screen.getByRole("checkbox", { name: /Bitcoin/i }));
+    fireEvent.click(screen.getByRole("button", { name: /SPY/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Bitcoin/i }));
+
+    const lineButton = document.getElementById("demo-market-chart-type-line");
+    expect(lineButton).toBeInTheDocument();
+    fireEvent.click(lineButton!);
 
     await waitFor(() => {
       expect(

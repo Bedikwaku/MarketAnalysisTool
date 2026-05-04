@@ -146,13 +146,17 @@ describe("demo mode browser-driver e2e", () => {
       expect(document.getElementById("demo-market-panel")).toBeInTheDocument();
 
       // Select multiple assets using stable selectors
-      const spyCheckbox = document.getElementById("demo-market-symbol-SPY");
-      const btcCheckbox = document.getElementById("demo-market-symbol-BTC-USD");
-      expect(spyCheckbox).toBeInTheDocument();
-      expect(btcCheckbox).toBeInTheDocument();
+      const spyButton = screen.getByRole("button", { name: /SPY/i });
+      const btcButton = screen.getByRole("button", { name: /Bitcoin/i });
+      expect(spyButton).toBeInTheDocument();
+      expect(btcButton).toBeInTheDocument();
 
-      fireEvent.click(spyCheckbox!);
-      fireEvent.click(btcCheckbox!);
+      fireEvent.click(spyButton);
+      fireEvent.click(btcButton);
+
+      const lineButton = document.getElementById("demo-market-chart-type-line");
+      expect(lineButton).toBeInTheDocument();
+      fireEvent.click(lineButton!);
 
       // Wait for chart to render with stable selector
       await waitFor(() => {
@@ -177,8 +181,12 @@ describe("demo mode browser-driver e2e", () => {
         </MemoryRouter>,
       );
 
-      fireEvent.click(screen.getByRole("checkbox", { name: /SPY/i }));
-      fireEvent.click(screen.getByRole("checkbox", { name: /Gold/i }));
+      fireEvent.click(screen.getByRole("button", { name: /SPY/i }));
+
+      const lineButton = document.getElementById("demo-market-chart-type-line");
+      expect(lineButton).toBeInTheDocument();
+      fireEvent.click(lineButton!);
+      fireEvent.click(screen.getByRole("button", { name: /Gold/i }));
 
       await waitFor(() => {
         expect(
@@ -234,7 +242,7 @@ describe("demo mode browser-driver e2e", () => {
         </MemoryRouter>,
       );
 
-      fireEvent.click(screen.getByRole("checkbox", { name: /SPY/i }));
+      fireEvent.click(screen.getByRole("button", { name: /SPY/i }));
 
       await waitFor(() => {
         const warningsContainer = document.getElementById(
@@ -289,8 +297,8 @@ describe("demo mode browser-driver e2e", () => {
         </MemoryRouter>,
       );
 
-      fireEvent.click(screen.getByRole("checkbox", { name: /SPY/i }));
-      fireEvent.click(screen.getByRole("checkbox", { name: /Gold/i }));
+      fireEvent.click(screen.getByRole("button", { name: /SPY/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Gold/i }));
 
       // Wait for successful series to render
       await waitFor(() => {
@@ -324,7 +332,7 @@ describe("demo mode browser-driver e2e", () => {
         </MemoryRouter>,
       );
 
-      fireEvent.click(screen.getByRole("checkbox", { name: /SPY/i }));
+      fireEvent.click(screen.getByRole("button", { name: /SPY/i }));
 
       await waitFor(() => {
         const errorState = document.getElementById("demo-market-error-state");
@@ -377,7 +385,7 @@ describe("demo mode browser-driver e2e", () => {
       );
 
       // Select asset and wait for initial render
-      fireEvent.click(screen.getByRole("checkbox", { name: /SPY/i }));
+      fireEvent.click(screen.getByRole("button", { name: /SPY/i }));
 
       await waitFor(() => {
         expect(
@@ -444,7 +452,7 @@ describe("demo mode browser-driver e2e", () => {
       );
 
       // Select asset
-      fireEvent.click(screen.getByRole("checkbox", { name: /SPY/i }));
+      fireEvent.click(screen.getByRole("button", { name: /SPY/i }));
 
       await waitFor(() => {
         expect(
@@ -479,7 +487,11 @@ describe("demo mode browser-driver e2e", () => {
         </MemoryRouter>,
       );
 
-      fireEvent.click(screen.getByRole("checkbox", { name: /SPY/i }));
+      fireEvent.click(screen.getByRole("button", { name: /SPY/i }));
+
+      const lineButton = document.getElementById("demo-market-chart-type-line");
+      expect(lineButton).toBeInTheDocument();
+      fireEvent.click(lineButton!);
 
       await waitFor(() => {
         let polylines = container.querySelectorAll("polyline");
@@ -509,8 +521,12 @@ describe("demo mode browser-driver e2e", () => {
         </MemoryRouter>,
       );
 
-      fireEvent.click(screen.getByRole("checkbox", { name: /SPY/i }));
-      fireEvent.click(screen.getByRole("checkbox", { name: /Bitcoin/i }));
+      fireEvent.click(screen.getByRole("button", { name: /SPY/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Bitcoin/i }));
+
+      const lineButton = document.getElementById("demo-market-chart-type-line");
+      expect(lineButton).toBeInTheDocument();
+      fireEvent.click(lineButton!);
 
       await waitFor(() => {
         const polylines = container.querySelectorAll("polyline");
@@ -545,8 +561,8 @@ describe("demo mode browser-driver e2e", () => {
         </MemoryRouter>,
       );
 
-      const spyCheckbox = document.getElementById("demo-market-symbol-SPY");
-      fireEvent.click(spyCheckbox!);
+      const spyButton = screen.getByRole("button", { name: /SPY/i });
+      fireEvent.click(spyButton);
 
       await waitFor(() => {
         expect(
@@ -555,7 +571,7 @@ describe("demo mode browser-driver e2e", () => {
       });
 
       // Deselect the asset
-      fireEvent.click(spyCheckbox!);
+      fireEvent.click(spyButton);
 
       await waitFor(() => {
         // Chart should be removed or empty
@@ -581,7 +597,7 @@ describe("demo mode browser-driver e2e", () => {
         </MemoryRouter>,
       );
 
-      fireEvent.click(screen.getByRole("checkbox", { name: /SPY/i }));
+      fireEvent.click(screen.getByRole("button", { name: /SPY/i }));
 
       // Should show loading state
       await waitFor(() => {
@@ -637,7 +653,7 @@ describe("demo mode browser-driver e2e", () => {
         </MemoryRouter>,
       );
 
-      fireEvent.click(screen.getByRole("checkbox", { name: /SPY/i }));
+      fireEvent.click(screen.getByRole("button", { name: /SPY/i }));
 
       // Error state should display with error code and message
       await waitFor(() => {

@@ -122,7 +122,7 @@ describe("demo mode controls", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole("checkbox", { name: /Gold/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Gold/i }));
 
     await waitFor(() => {
       expect(marketSeries).toHaveBeenCalledWith(
