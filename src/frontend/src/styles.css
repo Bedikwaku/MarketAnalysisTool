@@ -275,9 +275,10 @@ body {
 
 .chart-grid {
   display: grid;
-  gap: 0.6rem;
+  gap: 1rem;
   position: relative;
-  min-height: 520px;
+  height: clamp(320px, 70vh, 720px);
+  min-height: 320px;
   overflow: visible;
 }
 
@@ -298,7 +299,7 @@ body {
 
 .chart-slot {
   position: relative;
-  min-height: 320px;
+  min-height: 240px;
 }
 
 .chart-slot.is-empty {
@@ -317,6 +318,28 @@ body {
   background: rgba(255, 255, 255, 0.85);
   padding: 0.2rem 0.4rem;
   border-radius: 6px;
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chart-slot-legend {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.65rem;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 0.2rem 0.3rem;
+  border-radius: 10px;
+  max-width: 60%;
+  justify-content: flex-end;
+}
+
+.legend-item-add {
+  font-weight: 700;
+  min-width: 1.4rem;
+  justify-content: center;
 }
 
 .chart-slot-add {
@@ -459,6 +482,13 @@ body {
   );
   overflow: visible;
   position: relative;
+  height: 100%;
+}
+
+.chart-frame svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .chart-subtitle {

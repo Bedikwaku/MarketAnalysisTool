@@ -31,6 +31,7 @@ type Point2D = {
 
 type ChartPoint = Point2D & {
   date: string;
+  value: number;
   open: number;
   high: number;
   low: number;
@@ -47,6 +48,7 @@ type SlotSeries = {
   symbol: string;
   displayName: string;
   renderMode?: "line" | "bar" | "candlestick";
+  barColorMode?: "candle" | "series";
   points: Array<{
     date: string;
     value: number | null;
@@ -64,6 +66,13 @@ type SlotChartSeries = {
   points: ChartPoint[];
   color: string;
   renderMode?: "line" | "bar" | "candlestick";
+  barColorMode?: "candle" | "series";
+  barBand?: {
+    top: number;
+    height: number;
+    min: number;
+    max: number;
+  };
 };
 
 type SlotChartData = {
@@ -72,6 +81,11 @@ type SlotChartData = {
   xTicks: Array<{ date: string; x: number; label: string }>;
   perSeries: SlotChartSeries[];
   yTicks: Array<{ value: number; y: number; label: string }>;
+  priceRegion: {
+    top: number;
+    height: number;
+  };
+  volumeBands: Array<{ top: number; height: number }>;
 };
 
 type HoverSnapshot = {
@@ -117,7 +131,7 @@ const MAIN_PLOT = { top: 24, height: SVG_HEIGHT - 24 - PADDING.bottom };
 
 export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
   const [chartLayout, setChartLayout] = useState<1 | 2 | 4>(2);
-  const [slotExpressions, setSlotExpressions] = useState<string[]>(["", ""]);
+  const [slotExpressions, setSlotExpressions] = useState<string[][]>([[], []]);
   const [activeSlot, setActiveSlot] = useState<number | null>(null);
   const [slotQuery, setSlotQuery] = useState("");
   const [slotPickerOpen, setSlotPickerOpen] = useState(false);
@@ -144,6 +158,7 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
     slot: number;
     data: HoverSnapshot;
   } | null>(null);
+  const [hoverDate, setHoverDate] = useState<string | null>(null);
   const [hiddenSymbols, setHiddenSymbols] = useState<Set<string>>(new Set());
   const [series, setSeries] = useState<DemoMarketSeriesItem[]>([]);
   const [warnings, setWarnings] = useState<
@@ -161,7 +176,7 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
       if (current.length > chartLayout) {
         return current.slice(0, chartLayout);
       }
-      return [...current, ...Array(chartLayout - current.length).fill("")];
+      return [...current, ...Array(chartLayout - current.length).fill([])];
     });
   }, [chartLayout]);
 
@@ -291,8 +306,10 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
 
   const slotSeriesList = useMemo(
     () =>
-      slotExpressions.map((expression) =>
-        buildExpressionSeries(expression, seriesMap, range, field),
+      slotExpressions.map((expressions) =>
+        expressions.flatMap((expression) =>
+          buildExpressionSeries(expression, seriesMap, range, field),
+        ),
       ),
     [field, range, seriesMap, slotExpressions],
   );
@@ -354,10 +371,13 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
 
   function assignExpression(expression: string, slotIndex?: number) {
     setSlotExpressions((current) => {
-      const next = [...current];
+      const next = current.map((item) => [...item]);
       const firstEmpty = current.findIndex((item) => item.length === 0);
       const resolved = slotIndex ?? (firstEmpty === -1 ? 0 : firstEmpty);
-      next[resolved] = expression;
+      const existing = next[resolved] ?? [];
+      if (!existing.includes(expression)) {
+        next[resolved] = [...existing, expression];
+      }
       return next;
     });
     setActiveSlot(null);
@@ -389,6 +409,7 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
   ) {
     if (!data.xByDate.length) {
       setHoverState(null);
+      setHoverDate(null);
       return;
     }
 
@@ -426,6 +447,8 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
         };
       })
       .filter((item): item is NonNullable<typeof item> => item !== null);
+
+    setHoverDate(nearest.date);
 
     if (!points.length) {
       setHoverState(null);
@@ -682,40 +705,20 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
                     {count}
                   </button>
                 ))}
+                <button
+                  id="demo-market-layout-even"
+                  type="button"
+                  className="chip chip--sm"
+                  onClick={() => {
+                    setRowSplit(0.5);
+                    setColSplit(0.5);
+                  }}
+                  disabled={chartLayout === 1}
+                  aria-label="Equalize subplot sizes"
+                >
+                  Even
+                </button>
               </div>
-            </div>
-            <div
-              id="demo-market-legend"
-              className="legend legend--compact"
-              role="group"
-              aria-label="Series legend"
-            >
-              {series.map((item) => {
-                const hidden = hiddenSymbols.has(item.symbol);
-                const color = getSymbolColor(item.symbol);
-                return (
-                  <button
-                    id={`demo-market-legend-item-${item.symbol.replace(/[^a-zA-Z0-9_-]/g, "-")}`}
-                    key={item.symbol}
-                    type="button"
-                    className={`legend-item${hidden ? " hidden" : ""}`}
-                    onClick={() => toggleLegendSymbol(item.symbol)}
-                    aria-pressed={!hidden}
-                  >
-                    <input
-                      className="legend-color-input"
-                      type="color"
-                      value={color}
-                      aria-label={`Set ${item.symbol} color`}
-                      onClick={(event) => event.stopPropagation()}
-                      onChange={(event) =>
-                        updateSymbolColor(item.symbol, event.target.value)
-                      }
-                    />
-                    {item.display_name} ({item.symbol})
-                  </button>
-                );
-              })}
             </div>
           </div>
 
@@ -770,10 +773,17 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
                 } as React.CSSProperties
               }
             >
-              {slotExpressions.map((expression, slotIndex) => {
+              {slotExpressions.map((expressions, slotIndex) => {
                 const slotData = slotChartData[slotIndex];
                 const slotSeries = slotSeriesList[slotIndex];
-                const hasExpression = expression.trim().length > 0;
+                const hasExpression = expressions.length > 0;
+                const slotLabel = expressions.join(" · ");
+                const priceSeriesCount = slotData.perSeries.filter(
+                  (item) => item.renderMode !== "bar",
+                ).length;
+                const volumeSeriesCount = slotData.perSeries.filter(
+                  (item) => item.renderMode === "bar",
+                ).length;
                 return (
                   <div
                     key={`slot-${slotIndex}`}
@@ -781,24 +791,104 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
                   >
                     {hasExpression ? (
                       <div className="chart-frame">
-                        <div className="chart-slot-label">{expression}</div>
+                        <div
+                          id={`demo-market-slot-label-${slotIndex}`}
+                          className="chart-slot-label"
+                        >
+                          {slotLabel}
+                        </div>
+                        <div
+                          id={`demo-market-slot-legend-${slotIndex}`}
+                          className="legend legend--compact chart-slot-legend"
+                          role="group"
+                          aria-label="Series legend"
+                        >
+                          {slotSeries.map((item) => {
+                            const hidden = hiddenSymbols.has(item.symbol);
+                            const color = getSymbolColor(item.symbol);
+                            return (
+                              <button
+                                id={`demo-market-slot-${slotIndex}-legend-item-${item.symbol.replace(/[^a-zA-Z0-9_-]/g, "-")}`}
+                                key={`slot-legend-${slotIndex}-${item.symbol}`}
+                                type="button"
+                                className={`legend-item${hidden ? " hidden" : ""}`}
+                                onClick={() => toggleLegendSymbol(item.symbol)}
+                                aria-pressed={!hidden}
+                              >
+                                <input
+                                  className="legend-color-input"
+                                  type="color"
+                                  value={color}
+                                  aria-label={`Set ${item.symbol} color`}
+                                  onClick={(event) => event.stopPropagation()}
+                                  onChange={(event) =>
+                                    updateSymbolColor(
+                                      item.symbol,
+                                      event.target.value,
+                                    )
+                                  }
+                                />
+                                {item.displayName} ({item.symbol})
+                              </button>
+                            );
+                          })}
+                          <button
+                            id={`demo-market-slot-${slotIndex}-legend-add`}
+                            type="button"
+                            className="legend-item legend-item-add"
+                            onClick={() => {
+                              setActiveSlot(slotIndex);
+                              setSlotPickerOpen(true);
+                              setSlotQuery("");
+                            }}
+                            aria-label="Add another series"
+                          >
+                            +
+                          </button>
+                        </div>
                         <svg
                           viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
+                          preserveAspectRatio="none"
                           role="img"
                           aria-label="Demo market chart"
                           onMouseMove={(event) =>
                             handleChartPointerMove(event, slotIndex, slotData)
                           }
-                          onMouseLeave={() => setHoverState(null)}
+                          onMouseLeave={() => {
+                            setHoverState(null);
+                            setHoverDate(null);
+                          }}
                         >
                           <rect
                             x={PADDING.left}
-                            y={MAIN_PLOT.top}
+                            y={slotData.priceRegion.top}
                             width={SVG_WIDTH - PADDING.left - PADDING.right}
-                            height={MAIN_PLOT.height}
+                            height={slotData.priceRegion.height}
                             fill="rgba(255,255,255,0.65)"
                             stroke="rgba(19,32,49,0.2)"
                           />
+                          {slotData.volumeBands.map((band, index) => (
+                            <g key={`volume-band-${slotIndex}-${index}`}>
+                              <rect
+                                x={PADDING.left}
+                                y={band.top}
+                                width={SVG_WIDTH - PADDING.left - PADDING.right}
+                                height={band.height}
+                                fill="rgba(255,255,255,0.65)"
+                                stroke="rgba(19,32,49,0.2)"
+                              />
+                              {index > 0 ? (
+                                <line
+                                  x1={PADDING.left}
+                                  x2={SVG_WIDTH - PADDING.right}
+                                  y1={band.top}
+                                  y2={band.top}
+                                  stroke="rgba(19,32,49,0.12)"
+                                  strokeDasharray="4 4"
+                                />
+                              ) : null}
+                            </g>
+                          ))}
 
                           {slotData.yTicks.map((tick) => (
                             <g key={tick.value}>
@@ -842,15 +932,17 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
                           {slotData.perSeries
                             .filter(
                               (item) =>
+                                chartType === "candlestick" &&
+                                priceSeriesCount === 1 &&
                                 (item.renderMode ?? chartType) ===
-                                "candlestick",
+                                  "candlestick",
                             )
                             .map((item, seriesIndex) => {
                               if (!item.points.length) {
                                 return null;
                               }
                               const visibleCount = Math.max(
-                                slotData.perSeries.length,
+                                priceSeriesCount,
                                 1,
                               );
                               const dateBand =
@@ -908,7 +1000,10 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
                           {slotData.perSeries
                             .filter(
                               (item) =>
-                                (item.renderMode ?? chartType) === "line",
+                                (item.renderMode ?? chartType) === "line" ||
+                                (chartType === "candlestick" &&
+                                  priceSeriesCount > 1 &&
+                                  item.renderMode === undefined),
                             )
                             .map((item) => {
                               if (item.points.length < 2) {
@@ -936,8 +1031,14 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
                               if (!item.points.length) {
                                 return null;
                               }
+                              const isVolumeBar = item.renderMode === "bar";
+                              if (isVolumeBar && !item.barBand) {
+                                return null;
+                              }
                               const visibleCount = Math.max(
-                                slotData.perSeries.length,
+                                isVolumeBar
+                                  ? volumeSeriesCount
+                                  : priceSeriesCount,
                                 1,
                               );
                               const dateBand =
@@ -948,32 +1049,76 @@ export function DemoModeRoute({ apiClient }: DemoModeRouteProps) {
                                 Math.min(14, (dateBand - 1) / visibleCount),
                               );
                               const groupWidth = barWidth * visibleCount;
+                              const bandTop = item.barBand?.top ?? 0;
+                              const bandHeight = item.barBand?.height ?? 0;
+                              const bandMin = item.barBand?.min ?? 0;
+                              const bandMax = item.barBand?.max ?? 1;
+                              const bandToY = (value: number): number => {
+                                const ratio =
+                                  bandMax === bandMin
+                                    ? 0.5
+                                    : (value - bandMin) / (bandMax - bandMin);
+                                return (
+                                  bandTop + bandHeight - ratio * bandHeight
+                                );
+                              };
                               return item.points.map((point, pointIndex) => {
                                 const x =
                                   point.x -
                                   groupWidth / 2 +
                                   seriesIndex * barWidth;
-                                const yBase = MAIN_PLOT.top + MAIN_PLOT.height;
+                                const y = isVolumeBar
+                                  ? bandToY(point.value)
+                                  : point.y;
+                                const yBase = isVolumeBar
+                                  ? bandTop + bandHeight
+                                  : slotData.priceRegion.top +
+                                    slotData.priceRegion.height;
+                                const candleColor =
+                                  point.close > point.open
+                                    ? "#1f8a5c"
+                                    : point.close < point.open
+                                      ? "#c43d3d"
+                                      : "#7c8795";
+                                const fillColor =
+                                  item.barColorMode === "candle"
+                                    ? candleColor
+                                    : item.color;
                                 return (
                                   <rect
                                     key={`${item.symbol}-${pointIndex}`}
                                     x={x}
                                     width={barWidth}
-                                    y={Math.min(point.y, yBase)}
-                                    height={Math.max(yBase - point.y, 1)}
-                                    fill={item.color}
+                                    y={Math.min(y, yBase)}
+                                    height={Math.max(yBase - y, 1)}
+                                    fill={fillColor}
                                     opacity="0.8"
                                   />
                                 );
                               });
                             })}
 
-                          {hoverState?.slot === slotIndex ? (
+                          {hoverDate ? (
                             <line
-                              x1={hoverState.data.x}
-                              x2={hoverState.data.x}
-                              y1={MAIN_PLOT.top}
-                              y2={MAIN_PLOT.top + MAIN_PLOT.height}
+                              x1={
+                                slotData.xByDate.find(
+                                  (item) => item.date === hoverDate,
+                                )?.x ??
+                                hoverState?.data.x ??
+                                0
+                              }
+                              x2={
+                                slotData.xByDate.find(
+                                  (item) => item.date === hoverDate,
+                                )?.x ??
+                                hoverState?.data.x ??
+                                0
+                              }
+                              y1={slotData.priceRegion.top}
+                              y2={
+                                slotData.priceRegion.top +
+                                slotData.priceRegion.height
+                              }
                               stroke="rgba(19,32,49,0.5)"
                               strokeDasharray="5 4"
                             />
@@ -1329,11 +1474,13 @@ type ExpressionTerm = {
   unit?: string;
 };
 
-function extractSymbols(expressions: string[]): string[] {
+function extractSymbols(expressions: string[][]): string[] {
   const symbols = new Set<string>();
-  expressions.forEach((expression) => {
-    parseExpression(expression).forEach((term) => {
-      symbols.add(term.symbol);
+  expressions.forEach((slotExpressions) => {
+    slotExpressions.forEach((expression) => {
+      parseExpression(expression).forEach((term) => {
+        symbols.add(term.symbol);
+      });
     });
   });
   return Array.from(symbols);
@@ -1413,10 +1560,10 @@ function buildTermSeries(
         return {
           date: point.date,
           value,
-          open: value,
-          high: value,
-          low: value,
-          close: value,
+          open,
+          high,
+          low,
+          close,
           volume,
         };
       }
@@ -1469,6 +1616,7 @@ function buildTermSeries(
     symbol: term.symbol,
     displayName: base.display_name,
     renderMode: term.type === "vol" ? "bar" : undefined,
+    barColorMode: term.type === "vol" ? "candle" : "series",
     points,
   };
 }
@@ -1496,11 +1644,13 @@ function buildChartData(
     ? sortedDates
     : buildFallbackDates(options.range);
 
-  const values = visibleItems.flatMap((item) =>
-    item.points
-      .map((point) => point.value)
-      .filter((value): value is number => typeof value === "number"),
-  );
+  const values = visibleItems
+    .filter((item) => item.renderMode !== "bar")
+    .flatMap((item) =>
+      item.points
+        .map((point) => point.value)
+        .filter((value): value is number => typeof value === "number"),
+    );
   const yDomain = buildDomain(values);
 
   const dateToX = new Map<string, number>();
@@ -1515,13 +1665,30 @@ function buildChartData(
     dateToX.set(date, x);
   });
 
-  const plotHeight = MAIN_PLOT.height;
+  const volumeSeries = visibleItems.filter((item) => item.renderMode === "bar");
+  const priceSeries = visibleItems.filter((item) => item.renderMode !== "bar");
+  const volumeCount = volumeSeries.length;
+  const priceCount = priceSeries.length;
+  const volumeBandHeight = volumeCount
+    ? priceCount
+      ? Math.max(48, MAIN_PLOT.height * 0.2)
+      : MAIN_PLOT.height / volumeCount
+    : 0;
+  const volumeTotalHeight = volumeCount * volumeBandHeight;
+  const priceHeight = priceCount
+    ? Math.max(MAIN_PLOT.height - volumeTotalHeight, MAIN_PLOT.height * 0.5)
+    : 0;
+  const plotHeight = priceHeight;
+  const volumeStart = MAIN_PLOT.top + priceHeight;
   const valueToY = (value: number): number => {
     const ratio = (value - yDomain.min) / (yDomain.max - yDomain.min);
     return MAIN_PLOT.top + plotHeight - ratio * plotHeight;
   };
 
-  const perSeries = visibleItems.map((item) => {
+  const perSeries = visibleItems.map((item, index) => {
+    const volumeIndex = volumeSeries.findIndex(
+      (series) => series.symbol === item.symbol,
+    );
     const points = item.points
       .map((point) => {
         const x = dateToX.get(point.date);
@@ -1534,11 +1701,13 @@ function buildChartData(
         const low = point.low ?? close;
         const volume = point.volume ?? 0;
         const mainValue =
-          options.field === "open"
-            ? open
-            : options.field === "volume"
-              ? volume
-              : close;
+          item.renderMode === "bar"
+            ? point.value
+            : options.field === "open"
+              ? open
+              : options.field === "volume"
+                ? volume
+                : close;
 
         if (
           open === undefined ||
@@ -1557,6 +1726,7 @@ function buildChartData(
         return {
           date: point.date,
           x,
+          value: mainValue,
           y: valueToY(mainValue),
           open,
           high,
@@ -1578,6 +1748,16 @@ function buildChartData(
       points,
       color: options.colorMap[item.symbol] ?? getSymbolColor(item.symbol),
       renderMode: item.renderMode,
+      barColorMode: item.barColorMode,
+      barBand:
+        item.renderMode === "bar" && volumeIndex >= 0
+          ? {
+              top: volumeStart + volumeIndex * volumeBandHeight,
+              height: volumeBandHeight,
+              min: 0,
+              max: Math.max(...points.map((point) => point.value ?? 0), 1),
+            }
+          : undefined,
     };
   });
 
@@ -1611,12 +1791,17 @@ function buildChartData(
     })),
     xTicks,
     perSeries,
-    yTicks: createYTicks(
-      yDomain.min,
-      yDomain.max,
-      MAIN_PLOT.top,
-      MAIN_PLOT.height,
-    ),
+    yTicks: priceCount
+      ? createYTicks(yDomain.min, yDomain.max, MAIN_PLOT.top, priceHeight)
+      : [],
+    priceRegion: {
+      top: MAIN_PLOT.top,
+      height: priceHeight,
+    },
+    volumeBands: volumeSeries.map((_, index) => ({
+      top: volumeStart + index * volumeBandHeight,
+      height: volumeBandHeight,
+    })),
   };
 }
 

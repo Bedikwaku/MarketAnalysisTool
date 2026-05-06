@@ -174,7 +174,7 @@ describe("demo mode browser-driver e2e", () => {
       );
     });
 
-    it("displays legend with asset labels", async () => {
+    it("displays per-slot legends with asset labels", async () => {
       render(
         <MemoryRouter>
           <DemoModeRoute apiClient={buildClient()} />
@@ -190,14 +190,69 @@ describe("demo mode browser-driver e2e", () => {
 
       await waitFor(() => {
         expect(
-          document.getElementById("demo-market-legend"),
+          screen.getByRole("button", { name: /SPY \(SPY\)/i }),
         ).toBeInTheDocument();
         expect(
-          document.getElementById("demo-market-legend-item-SPY"),
+          screen.getByRole("button", { name: /GC=F \(GC=F\)/i }),
         ).toBeInTheDocument();
+      });
+    });
+
+    it("shows a legend for each populated subplot", async () => {
+      const { container } = render(
+        <MemoryRouter>
+          <DemoModeRoute apiClient={buildClient()} />
+        </MemoryRouter>,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: /SPY/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Bitcoin/i }));
+
+      await waitFor(() => {
+        const legends = container.querySelectorAll(".chart-slot-legend");
+        expect(legends.length).toBe(2);
+      });
+    });
+
+    it("adds price, volatility, and index overlays in a slot", async () => {
+      const { container } = render(
+        <MemoryRouter>
+          <DemoModeRoute apiClient={buildClient()} />
+        </MemoryRouter>,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: /SPY/i }));
+
+      await waitFor(() => {
         expect(
-          document.getElementById("demo-market-legend-item-GC-F"),
+          container.querySelector(".chart-slot-legend"),
         ).toBeInTheDocument();
+      });
+
+      const addButtons = screen.getAllByRole("button", {
+        name: /add another series/i,
+      });
+      fireEvent.click(addButtons[0]);
+
+      const slotInput = screen.getByPlaceholderText(/Type symbol or function/i);
+      fireEvent.change(slotInput, { target: { value: "VOL(SPY)" } });
+      fireEvent.keyDown(slotInput, { key: "Enter", code: "Enter" });
+
+      await waitFor(() => {
+        const label = container.querySelector(".chart-slot-label");
+        expect(label?.textContent).toContain("VOL(SPY)");
+      });
+
+      fireEvent.click(addButtons[0]);
+      const slotInputIndex = screen.getByPlaceholderText(
+        /Type symbol or function/i,
+      );
+      fireEvent.change(slotInputIndex, { target: { value: "^TNX" } });
+      fireEvent.keyDown(slotInputIndex, { key: "Enter", code: "Enter" });
+
+      await waitFor(() => {
+        const label = container.querySelector(".chart-slot-label");
+        expect(label?.textContent).toContain("^TNX");
       });
     });
   });
